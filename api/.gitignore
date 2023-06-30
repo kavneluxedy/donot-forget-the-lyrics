@@ -1,0 +1,8 @@
+/client
+
+# misc
+/node_modules
+
+# production
+/build
+/dist
