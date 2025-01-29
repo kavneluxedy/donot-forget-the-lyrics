@@ -18,19 +18,17 @@ const GenerateRandomList = () => {
 
     const [data, setData] = useState<Array<Song>>([]);
 
-
     useEffect(() => {
         const fetchData = async () => {
-            await fetch('http://localhost:8000/start')
-                .then(res => res.json())
+            await fetch('http://localhost:8000/fetch')
                 .then(json => JSON.parse(JSON.stringify(json)))
                 .then(json => setData([...data, json]))
-                .catch(console.error)
+                .then(() => { if (data.length) console.log(data) })
+                .catch((error: any) => console.error(error));
         }
 
-        if (data.length === 4) { console.log("FETCH FINISHED") } else { fetchData() }
-        if (data.length) console.log(data)
-    }, [data])
+        { if (data.length >= 4) { console.log("FETCH FINISHED") } else { fetchData() }; }
+    })
 
     return (
         <div id="main">
@@ -38,7 +36,6 @@ const GenerateRandomList = () => {
                 <>
                     {
                         data.map((song, i) => {
-
                             return (
                                 <div key={i} className="song-card" >
                                     <h3>{song.title}</h3>

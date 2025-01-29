@@ -13,8 +13,10 @@ const config = {
 export default async function authenticate() {
     const client = new ClientCredentials(config)
     try {
-        return await client.getToken({})
+        var token = await client.getToken({}).then(accessToken => accessToken.token)
     } catch (error) {
-        console.log('Access Token error : ', error.message)
+        console.error(error)
+    } finally {
+        return token;
     }
 }
