@@ -314,7 +314,7 @@ function setBlank(text){
   const st=starts.length?pick(starts):words.length-n;
   const m=words.slice(st,st+n).join(" ").match(/^([("¿¡«]*)([\s\S]*?)([.,!?;:)"…»]*)$/);
   target=m[2];
-  let blank=`${esc(m[1])}<span class="blank" style="width:${Math.max(3,target.length)}ch"></span>${esc(m[3])}`; // trou vide : la réponse n'est jamais dans la page
+  let blank=`${esc(m[1])}<span class="gap">${target.split(" ").map(w=>`<span class="blank" style="width:${Math.max(3,w.length)}ch"></span>`).join(" ")}</span>${esc(m[3])}`; // un trait par mot attendu // trou vide : la réponse n'est jamais dans la page
   // Manche YouTube synchronisée : bouton pour réécouter les paroles d'avant, juste à côté du trou
   if(cur&&cur.yt)blank+=`<button type="button" id="replay" class="sec" title="${tr('replay')}" aria-label="${tr('replay')}">🔁</button>`;
   $("line").className="line";$("line").innerHTML="« "+[...words.slice(0,st).map(esc),blank,...words.slice(st+n).map(esc)].join(" ")+" »";
@@ -440,7 +440,7 @@ function reveal(){
 function resolve(good,why){
   if(!target||busy)return;busy=true;stopTimer();$("ok").disabled=true;$("skip").disabled=true;
   if(cur)cur.replay=false;clearTimeout(replayT);
-  $("line").innerHTML=$("line").innerHTML.replace(/<span class="blank"[^>]*><\/span>/,()=>`<span class="reveal">${esc(target)}</span>`);$("replay")?.remove();
+  {const gp=$("line").querySelector(".gap");if(gp)gp.outerHTML=`<span class="reveal">${esc(target)}</span>`}$("replay")?.remove();
   $("msg").className=good?"ok":"ko";
   if(type==="solo"&&cat)taken[cat.id]={ok:good};
   if(type==="solo"){
