@@ -72,7 +72,7 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
 <p class="hint"><small>Paroles : LRCLIB · Extraits : Deezer</small></p>
 </main>
 <script>
-const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","Maître Gims"]];
+const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","GIMS"]];
 const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
 const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
 let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
@@ -95,6 +95,15 @@ choose("types","t",v=>{type=v;$("soloInfo").classList.toggle("hidden",v!=="solo"
 function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script"),t=setTimeout(()=>{sc.remove();rej()},6000);
   window[cb]=d=>{clearTimeout(t);res(d);sc.remove();delete window[cb]};sc.onerror=()=>{clearTimeout(t);sc.remove();rej()};
   sc.src=`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=5&output=jsonp&callback=${cb}`;document.head.append(sc)})}
+// La recherche stricte de Deezer rate certains titres (Papaoutai, Hello, Wonderwall…) :
+// on retente en recherche libre, en ne gardant que le bon artiste pour éviter les reprises.
+async function findPreview(t,a){
+  const keep=d=>(d.data||[]).filter(x=>x.preview&&norm(x.artist?.name||"")===norm(a));
+  for(const q of[`artist:"${a}" track:"${t}"`,`${a} ${t}`]){
+    try{const r=keep(await deezer(q));if(r.length)return r.find(x=>norm(x.title_short||x.title)===norm(t))||r[0]}catch(e){}
+  }
+  return null;
+}
 function hearts(){$("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives)}
 function player(){return round%2} // 0 = joueur 1, 1 = joueur 2
 
@@ -154,7 +163,7 @@ async function next(tries=0){
     const i=cand.length?pick(cand):words.length-1;
     target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
     $("line").innerHTML="« "+words.join(" ")+" »";$("song").textContent=`${s.trackName} — ${s.artistName}`;
-    deezer(`artist:"${a}" track:"${t}"`).then(d=>{const tr=(d.data||[]).find(x=>x.preview);$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}}).catch(()=>$("aud").classList.add("hidden"));
+    findPreview(t,a).then(tr=>{if(g!==gid)return;$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}});
     $("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();
     if(type==="duel")startTimer();
   }catch(e){if(g!==gid)return;if(tries<4)return next(tries+1);$("line").textContent="Réseau indisponible. Réessaie.";busy=false;$("skip").disabled=false}
