@@ -12,9 +12,14 @@ input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:.5rem}
 .line{font-size:1.5rem;margin:1.2rem 0;line-height:1.4}.blank{border-bottom:3px solid var(--acc);padding:0 1rem;color:transparent}
 .reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
-audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5rem auto;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0}
+.line.sing{opacity:.55;font-style:italic}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
 .names{display:flex;gap:.5rem}
+.cats{display:grid;gap:.5rem;margin:.8rem 0}.cats button{display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-align:left;font-size:1.05rem}
+.cats button small{opacity:.9;font-size:.8rem}.cats button:disabled{opacity:1;background:#2a2540;color:#888;cursor:default}
+.cats button.by0 small{color:var(--p1)}.cats button.by1 small{color:var(--p2)}.cats button.bys small{color:var(--ok)}.cats button.byx small{color:var(--ko)}
+#game.picking #line,#game.picking #form,#game.picking #ok,#game.picking #skip,#game.picking #song{display:none}
 .range{display:block;margin:.6rem 0}.range input{padding:0;accent-color:var(--acc);background:none}.names input{margin:.3rem 0}
 .p1{color:var(--p1)}.p2{color:var(--p2)}
 .turn{font-size:1.2rem;font-weight:700;padding:.4rem;border-radius:10px;margin-bottom:.5rem}
@@ -38,17 +43,17 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
 <h1>🎤 Devine les lyrics</h1>
 
 <section id="home">
-  <p>Un mot manque dans une ligne de la chanson. Retrouve-le&nbsp;!</p>
-  <h3>Chansons</h3>
-  <div class="opts" id="opts"><button data-m="all" class="on">Tout</button><button data-m="fr" class="sec">🇫🇷 Français</button><button data-m="int" class="sec">🌍 International</button></div>
+  <p>La chanson démarre du début… puis la musique s'arrête&nbsp;: retrouve le mot qui manque&nbsp;!</p>
+  <h3>5 catégories</h3>
+  <p><small id="catList"></small></p>
   <h3>Mode</h3>
   <div class="opts" id="types"><button data-t="solo" class="on">👤 Solo</button><button data-t="duel" class="sec">⚡ Duel rapide 2 joueurs</button></div>
-  <p id="soloInfo"><small>3 vies. Une erreur ou un passage coûte une vie.</small></p>
+  <p id="soloInfo"><small>3 vies. Une erreur ou un passage coûte une vie.<br>À chaque manche, choisis une catégorie : une fois jouée, elle n'est plus disponible jusqu'à ce que les 5 soient passées.</small></p>
   <div id="duelInfo" class="hidden">
     <div class="names"><input id="n1" placeholder="Joueur 1" maxlength="14"><input id="n2" placeholder="Joueur 2" maxlength="14"></div>
     <label class="range">⏱️ Temps par manche : <b id="dtimeVal">15 s</b>
       <input type="range" id="dtime" min="15" max="60" step="5" value="15" aria-label="Temps par manche en secondes"></label>
-    <small>10 manches, chacun son tour.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
+    <small>10 manches, chacun son tour.<br>Les 5 catégories sont communes : une catégorie prise par un joueur ne peut plus être choisie par l'autre. Le tableau se remet à neuf après 5 manches.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
   </div>
   <p><button id="start">▶ Jouer</button></p>
 </section>
@@ -60,32 +65,42 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
     <div class="turn" id="turn"></div>
     <div class="clockrow"><div class="timer"><div id="bar"></div></div><div id="clock">15</div></div>
   </div>
+  <div id="board" class="hidden"><div class="cats" id="cats"></div></div>
   <small id="song">&nbsp;</small>
+  <div id="ytbox" class="hidden"><div id="yt"></div></div>
+  <button id="play" class="hidden">▶ Écouter</button>
   <audio id="aud" controls class="hidden"></audio>
   <div class="line" id="line">…</div>
   <form id="form"><input id="ans" placeholder="Mot manquant…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></form>
-  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="sec" id="quit">✕ Quitter</button></div>
+  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="sec hidden" id="keep" title="Lecture / pause de la chanson">⏸</button><button class="sec" id="quit">✕ Quitter</button></div>
   <p id="msg"></p>
 </section>
 
 <section id="over" class="hidden"><h2 id="overTitle">Partie terminée</h2><p id="overText"></p><div class="row"><button id="again">Rejouer</button><button class="sec" id="menu">Menu</button></div></section>
-<p class="hint"><small>Paroles : LRCLIB · Extraits : Deezer</small></p>
+<p class="hint"><small>Paroles : LRCLIB · Musique : YouTube (extraits Deezer en secours)</small></p>
 </main>
 <script>
-const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","GIMS"]];
-const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
+// 5 catégories. Titres : [titre, artiste, vidéo YouTube, durée de la vidéo en s]
+// La durée est celle d'une version LRCLIB synchronisée (à 3 s près) : les horodatages tombent juste.
+const CATS=[
+ {id:"var",name:"🎤 Variété FR",songs:[["Alors on danse","Stromae","WkLMsQHLFtk",215],["Papaoutai","Stromae","qDBqiRdvvoo",232],["Formidable","Stromae","hdwjwN-eFn0",214],["Tous les mêmes","Stromae","CAMWdvo71ls",218],["Dernière danse","Indila","JVptsZJjAHo",214],["Je veux","Zaz","0TFNGRYMz1U",217],["Balance ton quoi","Angèle","Hi7Rx3En7-k",266],["Tout oublier","Angèle","Fy1xQSiLx8U",217],["Il est où le bonheur","Christophe Maé","m5qXr9lLdwA",254],["Andalouse","Kendji Girac","FndmvPkI1Ms",204],["Je m'en vais","Vianney","eLYyCFuPCX8",194],["Pour que tu m'aimes encore","Céline Dion","AzaTyxMduH4",251]]},
+ {id:"chanson",name:"🪗 Chanson française",songs:[["La Bohème","Charles Aznavour","hWLc0J52b2I",245],["Non, je ne regrette rien","Edith Piaf","4r454dad7tc",143],["La Vie en rose","Edith Piaf","-0KvBnIvTFs",188],["Mistral gagnant","Renaud","Tuoh3o0CM3Y",167],["Je te promets","Johnny Hallyday","-TkrMyXYbik",206],["Ne me quitte pas","Jacques Brel","5JGCxlsp3DY",232],["Champs-Élysées","Joe Dassin","tDWeLlvYyYU",160],["Foule sentimentale","Alain Souchon","D9bLbwJG3uQ",323],["Comme d'habitude","Claude François","kJl2ICLpj00",250],["Je l'aime à mourir","Francis Cabrel","WRHZoMq3TXc",165],["Quand la musique est bonne","Jean-Jacques Goldman","-boDeijWuOY",218]]},
+ {id:"pop",name:"🌍 Pop internationale",songs:[["Shape of You","Ed Sheeran","unRZbBIrri4",232],["Billie Jean","Michael Jackson","Kr4EQDVETuA",295],["Hello","Adele","T1tl66trXTQ",296],["Someone Like You","Adele","Jb_INGzO2t0",286],["Shake It Off","Taylor Swift","H59xVMF4zxE",220],["Rolling in the Deep","Adele","bDtjO-R0QSo",228],["Blinding Lights","The Weeknd","fHI8X4OXluQ",204],["Uptown Funk","Mark Ronson","7Ya2U8XN_Zw",271],["Halo","Beyoncé","bnVUHWCynig",225],["bad guy","Billie Eilish","YD4utuFiexw",195]]},
+ {id:"rock",name:"🎸 Rock",songs:[["Bohemian Rhapsody","Queen","0TF3hFevWE8",355],["Let It Be","The Beatles","QDYfEBY9NM4",244],["Yesterday","The Beatles","NrgmdOz227I",126],["Imagine","John Lennon","rAn-AWXtHv0",188],["Wonderwall","Oasis","FVdjZYfDuLE",259],["Hotel California","Eagles","dLl4PZtxia8",392],["Smells Like Teen Spirit","Nirvana","JyGNABrosb8",302],["Zombie","The Cranberries","xJsf3LuiAmg",308],["Sweet Child O' Mine","Guns N' Roses","1w7OgIMMRc4",303],["Livin' on a Prayer","Bon Jovi","lDK9QqIzhwk",249]]},
+ {id:"rap",name:"🎧 Rap & urbain FR",songs:[["Sapés comme jamais","GIMS","3CTuOi6l_Qs",207],["Bella","GIMS","zreqQm1SzgY",228],["Djadja","Aya Nakamura","iPGgnzc34tY",175],["Basique","Orelsan","2bjk26RwjyU",163],["Tout va bien","Orelsan","dq6G2YWoRqA",158],["Dommage","Bigflo & Oli","8AF-Sm8d8yk",203],["Réseaux","Niska","uG8n5mkPLTE",197],["Au DD","PNL","BtyHYIpykN0",291]]}];
 const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
 let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
 const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 const pick=a=>a[Math.random()*a.length|0];
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let songs="all",type="solo",target=null,busy=false,gid=0; // gid : identifiant de partie, invalide les tâches d'une partie abandonnée
+let type="solo",target=null,busy=false,gid=0; // gid : identifiant de partie, invalide les tâches d'une partie abandonnée
 let score=0,lives=3;                                   // solo
 let names=["",""],pts=[0,0],round=0,timer=null,left=0; // duel
+let taken={},played=new Set(),cat=null; // taken : catégorie → qui l'a prise ; played : titres déjà joués dans la partie
 
 function choose(group,attr,set){document.querySelectorAll(`#${group} button`).forEach(b=>b.addEventListener("click",()=>{set(b.dataset[attr]);document.querySelectorAll(`#${group} button`).forEach(x=>x.className=x===b?"on":"sec")}))}
-choose("opts","m",v=>songs=v);
+$("catList").textContent=CATS.map(c=>c.name).join(" · ");
 function fmtTime(v){return v>=60?"1 min":v+" s"}
 function setTime(v){DUEL_TIME=Math.min(TIME_MAX,Math.max(TIME_MIN,Math.round(+v/5)*5||TIME_MIN));$("dtime").value=DUEL_TIME;$("dtimeVal").textContent=fmtTime(DUEL_TIME);try{localStorage.dtl_time=DUEL_TIME}catch(e){}}
 try{setTime(localStorage.dtl_time||15)}catch(e){setTime(15)}
@@ -126,7 +141,7 @@ setMute(muted);$("mute").addEventListener("click",()=>{initAudio();setMute(!mute
 
 // --- Chrono du duel : les 5 dernières secondes font monter la pression ---
 let lastSec=null;
-function clearPanic(){$("clock").className="";document.querySelector("main").classList.remove("panic","panic3");$("aud").volume=1}
+function clearPanic(){$("clock").className="";document.querySelector("main").classList.remove("panic","panic3");setVol(1)}
 function startTimer(){
   stopTimer();left=DUEL_TIME;lastSec=null;$("bar").style.width="100%";$("bar").style.background="var(--ok)";$("clock").textContent=DUEL_TIME;
   const t0=performance.now();
@@ -143,36 +158,144 @@ function tick(sec){
   // 5…1 : chiffre géant qui bat, cadre qui clignote, bips de plus en plus aigus, vibration
   c.className="";void c.offsetWidth;c.className="panic";       // relance l'animation à chaque seconde
   m.classList.add("panic");m.classList.toggle("panic3",sec<=3);
-  $("aud").volume=.35;                                          // on baisse la musique pour entendre le tic-tac
+  setVol(.35);                                          // on baisse la musique pour entendre le tic-tac
   beep(880+(5-sec)*160,.09,.3);buzz(sec<=3?120:60);
   if(sec<=3)setTimeout(()=>{if(timer)beep(1200+(3-sec)*200,.06,.2)},500); // double bip : le rythme s'accélère
 }
 function stopTimer(){clearInterval(timer);timer=null;clearPanic()}
 
-async function next(tries=0){
-  const g=gid;busy=true;target=null;stopTimer();$("msg").textContent="";$("msg").className="";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
+// --- Lecteur YouTube (IFrame API officielle) : chanson entière, on se place où on veut ---
+let yt=null,ytP=null,watch=null,revealT=null,nextT=null,revealing=false,cur=null; // cur : manche synchronisée en cours {L,i,yt}
+function loadYT(){
+  if(ytP)return ytP;
+  ytP=new Promise((res,rej)=>{
+    window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,fs:0},
+      events:{onReady:()=>res(yt),onError:()=>{if(cur)cur.err=true}}})};
+    const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>{ytP=null;rej()};document.head.append(sc);
+    setTimeout(()=>{if(!yt){ytP=null;rej()}},10000);
+  });
+  return ytP;
+}
+function setVol(v){$("aud").volume=v;try{yt&&yt.setVolume(v*100)}catch(e){}}
+function stopMusic(){clearInterval(watch);watch=null;clearTimeout(revealT);clearTimeout(nextT);nextT=null;revealing=false;$("aud").pause();$("play").classList.add("hidden");$("keep").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
+$("play").addEventListener("click",()=>{try{yt.playVideo()}catch(e){}});
+// Pendant la manche : ⏸ met en pause ; après la réponse, la pause enchaîne sur le round suivant.
+// ▶ annule le passage automatique pour continuer à écouter/chanter.
+$("keep").addEventListener("click",()=>{
+  if(!yt||!cur||!cur.yt)return;
+  const g=gid;
+  try{
+    if(yt.getPlayerState()===1){
+      yt.pauseVideo();$("keep").textContent="♪";
+      if(revealing){clearTimeout(revealT);clearTimeout(nextT);nextT=setTimeout(()=>advance(g),1600)}
+    }else{
+      clearTimeout(revealT);clearTimeout(nextT);nextT=null;
+      yt.playVideo();$("keep").textContent="⏸";
+    }
+  }catch(e){}
+});
+
+// Paroles synchronisées « [mm:ss.xx] texte » → [{t, text}]
+function parseLRC(src){return src.split("\n").map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>({t:+m[1]*60+ +m[2],text:m[3].trim()}))}
+const goodLine=x=>x&&x.text.split(/\s+/).length>=4&&x.text.split(/\s+/).some(w=>norm(w).length>=4);
+// Met un trou dans la ligne et la montre
+function setBlank(text){
+  const words=text.trim().split(/\s+/).map(esc),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
+  const i=cand.length?pick(cand):words.length-1;
+  target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
+  $("line").className="line";$("line").innerHTML="« "+words.join(" ")+" »";
+}
+function ready(g){if(g!==gid)return;$("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();if(type==="duel")startTimer()}
+
+// --- Tableau des 5 catégories : une catégorie prise n'est plus disponible ---
+function board(){
+  const g=gid;busy=true;target=null;cur=null;stopTimer();stopMusic();
+  if(CATS.every(c=>c.id in taken))taken={};                 // les 5 sont passées : le tableau se remet à neuf
   if(type==="duel")duelHud();
-  const [t,a]=pick(songs==="fr"?FR:songs==="int"?INT:FR.concat(INT));
+  $("game").classList.add("picking");$("board").classList.remove("hidden");$("ytbox").classList.add("hidden");$("aud").classList.add("hidden");
+  $("msg").className="";$("msg").textContent=type==="duel"?`${names[player()]}, choisis une catégorie`:"Choisis une catégorie";
+  $("cats").innerHTML="";
+  for(const c of CATS){
+    const b=document.createElement("button"),by=taken[c.id];
+    b.innerHTML=`<span>${c.name}</span><small></small>`;
+    if(by!==undefined){
+      b.disabled=true;b.className=typeof by==="number"?"by"+by:by.ok?"bys":"byx";
+      b.querySelector("small").textContent=typeof by==="number"?`prise par ${names[by]}`:by.ok?"✅ jouée":"❌ jouée";
+    }
+    b.addEventListener("click",()=>{if(g!==gid||c.id in taken)return;taken[c.id]=type==="duel"?player():{ok:false};cat=c;
+      $("game").classList.remove("picking");$("board").classList.add("hidden");next()});
+    $("cats").append(b);
+  }
+}
+
+async function next(tries=0){
+  const g=gid;busy=true;target=null;cur=null;stopTimer();stopMusic();$("msg").textContent="";$("msg").className="";$("line").className="line";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
+  if(type==="duel")duelHud();
+  // Un titre de la catégorie choisie, pas encore joué dans la partie si possible
+  const fresh=cat.songs.filter(x=>!played.has(x[2])),[t,a,vid,dur]=pick(fresh.length?fresh:cat.songs);played.add(vid);
   try{
     const r=await (await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`)).json();
     if(g!==gid)return;
     const s=r.find(x=>x.plainLyrics);if(!s)throw 0;
+    $("song").textContent=`${t} — ${a}`;
+    // Version synchronisée de même durée que la vidéo : les horodatages tombent juste
+    const sy=r.filter(x=>x.syncedLyrics&&Math.abs(x.duration-dur)<=3).sort((x,y)=>Math.abs(x.duration-dur)-Math.abs(y.duration-dur))[0];
+    if(sy&&vid){
+      const L=parseLRC(sy.syncedLyrics),ok=i=>goodLine(L[i])&&L[i+1];
+      // La musique part du début : le trou tombe entre 20 s et 1 min 40 pour garder des manches courtes
+      let idx=L.map((x,i)=>i).filter(i=>i>=2&&L[i].t>=20&&L[i].t<=100&&ok(i));
+      if(!idx.length)idx=L.map((x,i)=>i).filter(i=>i>=1&&L[i].t>=6&&ok(i));
+      if(idx.length){
+        let ok=true;try{await loadYT()}catch(e){ok=false}
+        if(g!==gid)return;
+        if(ok){listen(g,vid,L,pick(idx));return}
+      }
+    }
+    // Secours : ligne au hasard + extrait Deezer (non synchronisé)
     const lines=s.plainLyrics.split("\n").filter(l=>l.trim().split(/\s+/).length>=4);
     if(!lines.length)throw 0;
-    const words=pick(lines).trim().split(/\s+/).map(esc),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
-    const i=cand.length?pick(cand):words.length-1;
-    target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
-    $("line").innerHTML="« "+words.join(" ")+" »";$("song").textContent=`${s.trackName} — ${s.artistName}`;
+    setBlank(pick(lines));
     findPreview(t,a).then(tr=>{if(g!==gid)return;$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}});
-    $("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();
-    if(type==="duel")startTimer();
+    $("ytbox").classList.add("hidden");ready(g);
   }catch(e){if(g!==gid)return;if(tries<4)return next(tries+1);$("line").textContent="Réseau indisponible. Réessaie.";busy=false;$("skip").disabled=false}
+}
+
+// La chanson joue depuis le début (paroles affichées en karaoké), puis s'arrête pile avant la ligne à trou
+function listen(g,vid,L,i){
+  const ti=L[i].t,start=0;
+  cur={L,i,yt:true};$("aud").classList.add("hidden");$("ytbox").classList.remove("hidden");
+  $("line").className="line sing";$("line").textContent="🎧 Écoute…";
+  $("keep").classList.remove("hidden");$("keep").textContent="⏸";
+  setVol(1);yt.loadVideoById({videoId:vid,startSeconds:start});
+  const t0=performance.now();let shown=-2;
+  const stop=()=>{clearInterval(watch);watch=null;$("play").classList.add("hidden")};
+  watch=setInterval(()=>{
+    if(g!==gid){stop();return}
+    const st=yt.getPlayerState(),c=yt.getCurrentTime()||0,el=(performance.now()-t0)/1000;
+    // Lecture auto bloquée par le navigateur : bouton pour lancer à la main
+    $("play").classList.toggle("hidden",st===1||st===3||el<2.5);
+    // Vidéo indisponible ou rien ne démarre : on passe sans musique
+    if(cur.err||(el>15&&c<start+.5)){stop();try{yt.stopVideo()}catch(e){}cur.yt=false;$("ytbox").classList.add("hidden");$("keep").classList.add("hidden");setBlank(L[i].text);ready(g);return}
+    if(st!==1)return; // paroles karaoké seulement quand le son joue vraiment
+    let k=-1;for(let j=0;j<i;j++)if(L[j].t<=c)k=j;
+    if(k!==shown){shown=k;$("line").textContent=k>=0&&L[k].text?L[k].text:"🎵 …"}
+    if(c>=ti-.25){stop();yt.pauseVideo();$("keep").textContent="♪";setBlank(L[i].text);ready(g)}
+  },60);
+}
+// Après la réponse : on fait entendre la vraie ligne. Renvoie sa durée en ms.
+function reveal(){
+  if(!cur||!cur.yt)return 0;
+  const {L,i}=cur,d=Math.min(8,Math.max(2,L[i+1].t-L[i].t))+.4;
+  try{setVol(1);yt.seekTo(L[i].t,true);yt.playVideo();$("keep").textContent="⏸"}catch(e){return 0}
+  revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}$("keep").textContent="♪"},d*1000);
+  return d*1000;
 }
 
 function resolve(good,why){
   if(!target||busy)return;busy=true;stopTimer();$("ok").disabled=true;$("skip").disabled=true;
   $("line").innerHTML=$("line").innerHTML.replace(/<span class="blank">(.*?)<\/span>/,'<span class="reveal">$1</span>');
   $("msg").className=good?"ok":"ko";
+  if(type==="solo"&&cat)taken[cat.id]={ok:good};
   if(type==="solo"){
     if(good){$("score").textContent=++score;$("msg").textContent="✅ Bravo !"}
     else{lives--;hearts();$("msg").textContent=`${why||"❌"} C'était « ${target} »`}
@@ -182,12 +305,17 @@ function resolve(good,why){
     else $("msg").textContent=`${why||"❌"} C'était « ${target} »`;
     $("d1").textContent=pts[0];$("d2").textContent=pts[1];round++;
   }
-  target=null;const g=gid;
-  setTimeout(()=>{if(g!==gid)return;if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else next()},1600);
+  target=null;revealing=true;const wait=Math.max(1600,reveal());
+  nextT=setTimeout(()=>advance(gid),wait);
+}
+function advance(g){
+  nextT=null;revealing=false;
+  if(g!==gid)return;
+  if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else board();
 }
 
 function end(){
-  $("aud").pause();stopTimer();
+  stopMusic();stopTimer();
   if(type==="solo"){
     let b=score;try{b=Math.max(score,+localStorage.dtl_best||0);localStorage.dtl_best=b}catch(e){}
     $("overTitle").textContent="Partie terminée";$("overText").innerHTML=`Score : <b>${score}</b><br><small>Meilleur score : ${b}</small>`;
@@ -200,14 +328,15 @@ function end(){
 }
 
 function start(){
-  gid++;initAudio();
+  gid++;initAudio();loadYT().catch(()=>{});
   $("soloBar").classList.toggle("hidden",type!=="solo");$("duelBar").classList.toggle("hidden",type!=="duel");
   if(type==="solo"){score=0;lives=3;$("score").textContent=0;hearts()}
   else{names=[$("n1").value.trim()||"Joueur 1",$("n2").value.trim()||"Joueur 2"];pts=[0,0];round=0;$("d1n").textContent=names[0];$("d2n").textContent=names[1]}
-  show("game");next();
+  taken={};played=new Set();cat=null;
+  show("game");board();
 }
 $("start").addEventListener("click",start);$("again").addEventListener("click",start);
-function home(){gid++;stopTimer();target=null;$("aud").pause();show("home")}
+function home(){gid++;$("game").classList.remove("picking");stopTimer();target=null;stopMusic();show("home")}
 $("menu").addEventListener("click",home);$("quit").addEventListener("click",home);
 $("ok").addEventListener("click",()=>{if(target)resolve(norm($("ans").value)===norm(target))});
 $("skip").addEventListener("click",()=>{if(target)resolve(false,"⏭️")});
