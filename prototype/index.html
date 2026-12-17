@@ -9,14 +9,19 @@ button{background:#7c5cff;color:#fff;cursor:pointer}input{background:#2a2540;col
 #msg{min-height:1.5rem}.ok{color:#4ade80}.ko{color:#f87171}small{opacity:.6}
 </style>
 <h1>🎤 Devine les lyrics</h1>
-<small>Paroles : LRCLIB · Prototype</small>
+<small>Paroles : LRCLIB · Audio : Deezer (extrait 30 s) · Prototype</small>
 <p><button id="new">Nouvelle chanson</button></p>
 <div id="song"></div>
+<audio id="aud" controls style="width:100%;margin-top:.5rem"></audio>
 <div class="line" id="line"></div>
 <div><input id="ans" placeholder="Mot manquant…" autocomplete="off"><button id="ok">Valider</button></div>
 <p id="msg"></p><p>Score : <b id="score">0</b></p>
 <script>
 const SONGS=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Dernière danse","Indila"],["Formidable","Stromae"],["Je te promets","Johnny Hallyday"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["Mistral gagnant","Renaud"],["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"]];
+// Deezer n'autorise pas le CORS de façon fiable -> JSONP
+function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script");
+  window[cb]=d=>{res(d);sc.remove();delete window[cb]};sc.onerror=()=>{sc.remove();rej(new Error("Deezer"))};
+  sc.src=`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=5&output=jsonp&callback=${cb}`;document.head.append(sc)})}
 const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 let target,score=0;
 async function next(){
@@ -31,7 +36,9 @@ async function next(){
     const [w,i]=cand[Math.random()*cand.length|0]||[words.at(-1),words.length-1];
     target=w;words[i]=`<span class="blank">${w}</span>`;
     $("line").innerHTML="« "+words.join(" ")+" »";
-    $("song").innerHTML=`<small>${s.trackName} — ${s.artistName}</small>`;$("msg").textContent="";$("ans").focus();
+    $("song").innerHTML=`<small>${s.trackName} — ${s.artistName}</small>`;
+    try{const d=await deezer(`artist:"${a}" track:"${t}"`),tr=(d.data||[]).find(x=>x.preview);
+      $("aud").style.display=tr?"":"none";if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}}catch(e){$("aud").style.display="none"}$("msg").textContent="";$("ans").focus();
   }catch(e){$("msg").textContent="Erreur réseau : "+e.message}
 }
 function check(){
