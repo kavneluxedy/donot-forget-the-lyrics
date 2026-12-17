@@ -12,7 +12,8 @@ input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:.5rem}
 .line{font-size:1.5rem;margin:1.2rem 0;line-height:1.4}.blank{border-bottom:3px solid var(--acc);padding:0 1rem;color:transparent}
 .reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
-audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5rem auto;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0}
+.line.sing{opacity:.55;font-style:italic}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
 .names{display:flex;gap:.5rem}
 .range{display:block;margin:.6rem 0}.range input{padding:0;accent-color:var(--acc);background:none}.names input{margin:.3rem 0}
@@ -38,7 +39,7 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
 <h1>🎤 Devine les lyrics</h1>
 
 <section id="home">
-  <p>Un mot manque dans une ligne de la chanson. Retrouve-le&nbsp;!</p>
+  <p>La musique s'arrête… un mot manque dans la ligne suivante. Retrouve-le&nbsp;!</p>
   <h3>Chansons</h3>
   <div class="opts" id="opts"><button data-m="all" class="on">Tout</button><button data-m="fr" class="sec">🇫🇷 Français</button><button data-m="int" class="sec">🌍 International</button></div>
   <h3>Mode</h3>
@@ -61,6 +62,8 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
     <div class="clockrow"><div class="timer"><div id="bar"></div></div><div id="clock">15</div></div>
   </div>
   <small id="song">&nbsp;</small>
+  <div id="ytbox" class="hidden"><div id="yt"></div></div>
+  <button id="play" class="hidden">▶ Écouter</button>
   <audio id="aud" controls class="hidden"></audio>
   <div class="line" id="line">…</div>
   <form id="form"><input id="ans" placeholder="Mot manquant…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></form>
@@ -69,11 +72,12 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
 </section>
 
 <section id="over" class="hidden"><h2 id="overTitle">Partie terminée</h2><p id="overText"></p><div class="row"><button id="again">Rejouer</button><button class="sec" id="menu">Menu</button></div></section>
-<p class="hint"><small>Paroles : LRCLIB · Extraits : Deezer</small></p>
+<p class="hint"><small>Paroles : LRCLIB · Musique : YouTube (extraits Deezer en secours)</small></p>
 </main>
 <script>
-const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","GIMS"]];
-const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
+// [titre, artiste, vidéo YouTube, durée de la vidéo en s] — durée = celle des paroles synchronisées LRCLIB, à 3 s près
+const FR=[["Alors on danse","Stromae","WkLMsQHLFtk",215],["Papaoutai","Stromae","qDBqiRdvvoo",232],["Formidable","Stromae","hdwjwN-eFn0",214],["Dernière danse","Indila","JVptsZJjAHo",214],["La Bohème","Charles Aznavour","hWLc0J52b2I",245],["Non, je ne regrette rien","Edith Piaf","4r454dad7tc",143],["La Vie en rose","Edith Piaf","-0KvBnIvTFs",188],["Mistral gagnant","Renaud","Tuoh3o0CM3Y",167],["Je te promets","Johnny Hallyday","-TkrMyXYbik",206],["Ne me quitte pas","Jacques Brel","5JGCxlsp3DY",232],["Champs-Élysées","Joe Dassin","tDWeLlvYyYU",160],["Foule sentimentale","Alain Souchon","D9bLbwJG3uQ",323],["Tous les mêmes","Stromae","CAMWdvo71ls",218],["Je veux","Zaz","0TFNGRYMz1U",217],["Sapés comme jamais","GIMS","3CTuOi6l_Qs",207]];
+const INT=[["Shape of You","Ed Sheeran","unRZbBIrri4",232],["Bohemian Rhapsody","Queen","0TF3hFevWE8",355],["Let It Be","The Beatles","QDYfEBY9NM4",244],["Billie Jean","Michael Jackson","Kr4EQDVETuA",295],["Hello","Adele","T1tl66trXTQ",296],["Someone Like You","Adele","Jb_INGzO2t0",286],["Yesterday","The Beatles","NrgmdOz227I",126],["Imagine","John Lennon","rAn-AWXtHv0",188],["Wonderwall","Oasis","FVdjZYfDuLE",259],["Shake It Off","Taylor Swift","H59xVMF4zxE",220],["Rolling in the Deep","Adele","bDtjO-R0QSo",228],["Hotel California","Eagles","dLl4PZtxia8",392]];
 const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
 let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
 const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
@@ -126,7 +130,7 @@ setMute(muted);$("mute").addEventListener("click",()=>{initAudio();setMute(!mute
 
 // --- Chrono du duel : les 5 dernières secondes font monter la pression ---
 let lastSec=null;
-function clearPanic(){$("clock").className="";document.querySelector("main").classList.remove("panic","panic3");$("aud").volume=1}
+function clearPanic(){$("clock").className="";document.querySelector("main").classList.remove("panic","panic3");setVol(1)}
 function startTimer(){
   stopTimer();left=DUEL_TIME;lastSec=null;$("bar").style.width="100%";$("bar").style.background="var(--ok)";$("clock").textContent=DUEL_TIME;
   const t0=performance.now();
@@ -143,30 +147,96 @@ function tick(sec){
   // 5…1 : chiffre géant qui bat, cadre qui clignote, bips de plus en plus aigus, vibration
   c.className="";void c.offsetWidth;c.className="panic";       // relance l'animation à chaque seconde
   m.classList.add("panic");m.classList.toggle("panic3",sec<=3);
-  $("aud").volume=.35;                                          // on baisse la musique pour entendre le tic-tac
+  setVol(.35);                                          // on baisse la musique pour entendre le tic-tac
   beep(880+(5-sec)*160,.09,.3);buzz(sec<=3?120:60);
   if(sec<=3)setTimeout(()=>{if(timer)beep(1200+(3-sec)*200,.06,.2)},500); // double bip : le rythme s'accélère
 }
 function stopTimer(){clearInterval(timer);timer=null;clearPanic()}
 
+// --- Lecteur YouTube (IFrame API officielle) : chanson entière, on se place où on veut ---
+let yt=null,ytP=null,watch=null,revealT=null,cur=null; // cur : manche synchronisée en cours {L,i,yt}
+function loadYT(){
+  if(ytP)return ytP;
+  ytP=new Promise((res,rej)=>{
+    window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,fs:0},
+      events:{onReady:()=>res(yt),onError:()=>{if(cur)cur.err=true}}})};
+    const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>{ytP=null;rej()};document.head.append(sc);
+    setTimeout(()=>{if(!yt){ytP=null;rej()}},10000);
+  });
+  return ytP;
+}
+function setVol(v){$("aud").volume=v;try{yt&&yt.setVolume(v*100)}catch(e){}}
+function stopMusic(){clearInterval(watch);watch=null;clearTimeout(revealT);$("aud").pause();$("play").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
+$("play").addEventListener("click",()=>{try{yt.playVideo()}catch(e){}});
+
+// Paroles synchronisées « [mm:ss.xx] texte » → [{t, text}]
+function parseLRC(src){return src.split("\n").map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>({t:+m[1]*60+ +m[2],text:m[3].trim()}))}
+const goodLine=x=>x&&x.text.split(/\s+/).length>=4&&x.text.split(/\s+/).some(w=>norm(w).length>=4);
+// Met un trou dans la ligne et la montre
+function setBlank(text){
+  const words=text.trim().split(/\s+/).map(esc),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
+  const i=cand.length?pick(cand):words.length-1;
+  target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
+  $("line").className="line";$("line").innerHTML="« "+words.join(" ")+" »";
+}
+function ready(g){if(g!==gid)return;$("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();if(type==="duel")startTimer()}
+
 async function next(tries=0){
-  const g=gid;busy=true;target=null;stopTimer();$("msg").textContent="";$("msg").className="";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
+  const g=gid;busy=true;target=null;cur=null;stopTimer();stopMusic();$("msg").textContent="";$("msg").className="";$("line").className="line";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
   if(type==="duel")duelHud();
-  const [t,a]=pick(songs==="fr"?FR:songs==="int"?INT:FR.concat(INT));
+  const [t,a,vid,dur]=pick(songs==="fr"?FR:songs==="int"?INT:FR.concat(INT));
   try{
     const r=await (await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`)).json();
     if(g!==gid)return;
     const s=r.find(x=>x.plainLyrics);if(!s)throw 0;
+    $("song").textContent=`${s.trackName} — ${s.artistName}`;
+    // Version synchronisée de même durée que la vidéo : les horodatages tombent juste
+    const sy=r.filter(x=>x.syncedLyrics&&Math.abs(x.duration-dur)<=3).sort((x,y)=>Math.abs(x.duration-dur)-Math.abs(y.duration-dur))[0];
+    if(sy&&vid){
+      const L=parseLRC(sy.syncedLyrics),idx=L.map((x,i)=>i).filter(i=>i>=1&&L[i].t>=6&&goodLine(L[i])&&L[i+1]);
+      if(idx.length){
+        let ok=true;try{await loadYT()}catch(e){ok=false}
+        if(g!==gid)return;
+        if(ok){listen(g,vid,L,pick(idx));return}
+      }
+    }
+    // Secours : ligne au hasard + extrait Deezer (non synchronisé)
     const lines=s.plainLyrics.split("\n").filter(l=>l.trim().split(/\s+/).length>=4);
     if(!lines.length)throw 0;
-    const words=pick(lines).trim().split(/\s+/).map(esc),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
-    const i=cand.length?pick(cand):words.length-1;
-    target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
-    $("line").innerHTML="« "+words.join(" ")+" »";$("song").textContent=`${s.trackName} — ${s.artistName}`;
+    setBlank(pick(lines));
     findPreview(t,a).then(tr=>{if(g!==gid)return;$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}});
-    $("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();
-    if(type==="duel")startTimer();
+    $("ytbox").classList.add("hidden");ready(g);
   }catch(e){if(g!==gid)return;if(tries<4)return next(tries+1);$("line").textContent="Réseau indisponible. Réessaie.";busy=false;$("skip").disabled=false}
+}
+
+// On joue les ~10 s qui précèdent la ligne (paroles affichées en karaoké), puis pause pile avant elle
+function listen(g,vid,L,i){
+  const ti=L[i].t,start=Math.max(0,Math.min(ti-6,Math.max(ti-20,L[Math.max(0,i-2)].t-.5)));
+  cur={L,i,yt:true};$("aud").classList.add("hidden");$("ytbox").classList.remove("hidden");
+  $("line").className="line sing";$("line").textContent="🎧 Écoute…";
+  setVol(1);yt.loadVideoById({videoId:vid,startSeconds:start});
+  const t0=performance.now();let shown=-2;
+  const stop=()=>{clearInterval(watch);watch=null;$("play").classList.add("hidden")};
+  watch=setInterval(()=>{
+    if(g!==gid){stop();return}
+    const st=yt.getPlayerState(),c=yt.getCurrentTime()||0,el=(performance.now()-t0)/1000;
+    // Lecture auto bloquée par le navigateur : bouton pour lancer à la main
+    $("play").classList.toggle("hidden",st===1||st===3||el<2.5);
+    // Vidéo indisponible ou rien ne démarre : on passe sans musique
+    if(cur.err||(el>15&&c<start+.5)){stop();try{yt.stopVideo()}catch(e){}cur.yt=false;$("ytbox").classList.add("hidden");setBlank(L[i].text);ready(g);return}
+    if(st!==1)return; // paroles karaoké seulement quand le son joue vraiment
+    let k=-1;for(let j=0;j<i;j++)if(L[j].t<=c)k=j;
+    if(k!==shown){shown=k;$("line").textContent=k>=0&&L[k].text?L[k].text:"🎧 Écoute…"}
+    if(c>=ti-.25){stop();yt.pauseVideo();setBlank(L[i].text);ready(g)}
+  },60);
+}
+// Après la réponse : on fait entendre la vraie ligne. Renvoie sa durée en ms.
+function reveal(){
+  if(!cur||!cur.yt)return 0;
+  const {L,i}=cur,d=Math.min(8,Math.max(2,L[i+1].t-L[i].t))+.4;
+  try{setVol(1);yt.seekTo(L[i].t,true);yt.playVideo()}catch(e){return 0}
+  revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}},d*1000);
+  return d*1000;
 }
 
 function resolve(good,why){
@@ -182,12 +252,12 @@ function resolve(good,why){
     else $("msg").textContent=`${why||"❌"} C'était « ${target} »`;
     $("d1").textContent=pts[0];$("d2").textContent=pts[1];round++;
   }
-  target=null;const g=gid;
-  setTimeout(()=>{if(g!==gid)return;if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else next()},1600);
+  target=null;const g=gid,wait=Math.max(1600,reveal());
+  setTimeout(()=>{if(g!==gid)return;if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else next()},wait);
 }
 
 function end(){
-  $("aud").pause();stopTimer();
+  stopMusic();stopTimer();
   if(type==="solo"){
     let b=score;try{b=Math.max(score,+localStorage.dtl_best||0);localStorage.dtl_best=b}catch(e){}
     $("overTitle").textContent="Partie terminée";$("overText").innerHTML=`Score : <b>${score}</b><br><small>Meilleur score : ${b}</small>`;
@@ -200,14 +270,14 @@ function end(){
 }
 
 function start(){
-  gid++;initAudio();
+  gid++;initAudio();loadYT().catch(()=>{});
   $("soloBar").classList.toggle("hidden",type!=="solo");$("duelBar").classList.toggle("hidden",type!=="duel");
   if(type==="solo"){score=0;lives=3;$("score").textContent=0;hearts()}
   else{names=[$("n1").value.trim()||"Joueur 1",$("n2").value.trim()||"Joueur 2"];pts=[0,0];round=0;$("d1n").textContent=names[0];$("d2n").textContent=names[1]}
   show("game");next();
 }
 $("start").addEventListener("click",start);$("again").addEventListener("click",start);
-function home(){gid++;stopTimer();target=null;$("aud").pause();show("home")}
+function home(){gid++;stopTimer();target=null;stopMusic();show("home")}
 $("menu").addEventListener("click",home);$("quit").addEventListener("click",home);
 $("ok").addEventListener("click",()=>{if(target)resolve(norm($("ans").value)===norm(target))});
 $("skip").addEventListener("click",()=>{if(target)resolve(false,"⏭️")});
