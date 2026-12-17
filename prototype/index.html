@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devine les lyrics – prototype LRCLIB</title>
+<style>
+body{font:18px system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;background:#14111f;color:#eee}
+button,input{font:inherit;padding:.6rem 1rem;border-radius:8px;border:0;margin:.2rem}
+button{background:#7c5cff;color:#fff;cursor:pointer}input{background:#2a2540;color:#eee;width:60%}
+.line{font-size:1.4rem;margin:1.5rem 0}.blank{border-bottom:3px solid #7c5cff;padding:0 .8rem;color:transparent}
+#msg{min-height:1.5rem}.ok{color:#4ade80}.ko{color:#f87171}small{opacity:.6}
+</style>
+<h1>🎤 Devine les lyrics</h1>
+<small>Paroles : LRCLIB · Prototype</small>
+<p><button id="new">Nouvelle chanson</button></p>
+<div id="song"></div>
+<div class="line" id="line"></div>
+<div><input id="ans" placeholder="Mot manquant…" autocomplete="off"><button id="ok">Valider</button></div>
+<p id="msg"></p><p>Score : <b id="score">0</b></p>
+<script>
+const SONGS=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Dernière danse","Indila"],["Formidable","Stromae"],["Je te promets","Johnny Hallyday"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["Mistral gagnant","Renaud"],["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"]];
+const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+let target,score=0;
+async function next(){
+  $("msg").textContent="Chargement…";$("line").textContent="";$("ans").value="";
+  const [t,a]=SONGS[Math.random()*SONGS.length|0];
+  try{
+    const r=await (await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`)).json();
+    const s=r.find(x=>x.plainLyrics);if(!s)return next();
+    const lines=s.plainLyrics.split("\n").filter(l=>l.trim().split(/\s+/).length>=4);
+    const l=lines[Math.random()*lines.length|0];
+    const words=l.split(" "),cand=words.map((w,i)=>[w,i]).filter(([w])=>norm(w).length>=4);
+    const [w,i]=cand[Math.random()*cand.length|0]||[words.at(-1),words.length-1];
+    target=w;words[i]=`<span class="blank">${w}</span>`;
+    $("line").innerHTML="« "+words.join(" ")+" »";
+    $("song").innerHTML=`<small>${s.trackName} — ${s.artistName}</small>`;$("msg").textContent="";$("ans").focus();
+  }catch(e){$("msg").textContent="Erreur réseau : "+e.message}
+}
+function check(){
+  if(!target)return;const good=norm($("ans").value)===norm(target);
+  $("msg").className=good?"ok":"ko";$("msg").textContent=good?"✅ Bravo !":`❌ C'était « ${target} »`;
+  if(good)$("score").textContent=++score;target=null;setTimeout(next,1500);
+}
+$("new").onclick=next;$("ok").onclick=check;$("ans").onkeydown=e=>e.key==="Enter"&&check();next();
+</script>
