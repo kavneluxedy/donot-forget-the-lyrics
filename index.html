@@ -10,9 +10,9 @@ small,.hint{opacity:.6}button,input{font:inherit;padding:.7rem 1.2rem;border-rad
 button{background:var(--acc);color:#fff;cursor:pointer}button.sec{background:#363052}button:disabled{opacity:.4}
 input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:.5rem}
-.line{font-size:1.5rem;margin:1.2rem 0;line-height:1.4}.blank{border-bottom:3px solid var(--acc);padding:0 1rem;color:transparent}
+.line{font-size:1.5rem;margin:1.2rem 0;line-height:1.4}.blank{display:inline-block;vertical-align:baseline;height:1em;border-bottom:3px solid var(--acc);padding:0 1rem}
 .reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
-audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5rem auto;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0}
+audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5rem auto;border-radius:10px;overflow:hidden;background:#000}#ytbox iframe{width:100%;height:100%;border:0;pointer-events:none}#ytbox.veil{visibility:hidden}
 .line.sing{opacity:.55;font-style:italic}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
 .names{display:flex;gap:.5rem}
@@ -21,7 +21,10 @@ audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5re
 .cats button.by0 small{color:var(--p1)}.cats button.by1 small{color:var(--p2)}.cats button.bys small{color:var(--ok)}.cats button.byx small{color:var(--ko)}
 #game.picking #line,#game.picking #form,#game.picking #ok,#game.picking #skip,#game.picking #song{display:none}
 .range{display:block;margin:.6rem 0}.range input{padding:0;accent-color:var(--acc);background:none}.names input{margin:.3rem 0}
+.dbg{margin-top:.6rem;text-align:center}.dbg .row{margin-top:.3rem}.dbg button{padding:.3rem .7rem;font-size:.85rem}
 .p1{color:var(--p1)}.p2{color:var(--p2)}
+#keep{background:#7f1d1d;box-shadow:inset 0 0 0 2px var(--ko)}#keep::before{content:"✗ "}
+#keep.on{background:#166534;box-shadow:inset 0 0 0 2px var(--ok)}#keep.on::before{content:"✓ "}
 .turn{font-size:1.2rem;font-weight:700;padding:.4rem;border-radius:10px;margin-bottom:.5rem}
 .turn.p1{background:#38bdf822}.turn.p2{background:#fb923c22}
 .timer{height:8px;background:#363052;border-radius:4px;overflow:hidden;margin:.3rem 0}
@@ -36,10 +39,17 @@ main.panic{animation:glow 1s infinite}
 main.panic3{animation:glow .5s infinite,shake .25s infinite}
 @keyframes glow{0%,100%{box-shadow:0 20px 60px #0008,0 0 0 0 #f8717100}50%{box-shadow:0 20px 60px #0008,0 0 0 6px #f87171aa}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-#mute{position:fixed;top:.6rem;right:.6rem;padding:.4rem .6rem;background:#363052}
-@media (prefers-reduced-motion:reduce){#clock.panic,main.panic,main.panic3{animation:none}}
+#topbtns{position:fixed;top:.6rem;right:.6rem;display:flex;flex-direction:column;gap:.4rem;z-index:5}
+#topbtns button{width:2.6rem;height:2.6rem;padding:0;display:grid;place-items:center;font-size:1.1rem;line-height:1;
+  background:#ffffff26;border:1px solid #ffffff40;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
+#topbtns button:hover,#topbtns button:focus-visible{background:#ffffff40}
+#topmenu{display:flex;flex-direction:column;gap:.4rem;max-height:0;opacity:0;overflow:hidden;pointer-events:none;transition:max-height .25s,opacity .25s}
+#topbtns:hover #topmenu,#topbtns:focus-within #topmenu{max-height:6rem;opacity:1;pointer-events:auto}
+#quit{color:var(--ko)!important;font-weight:800}
+#replay{padding:.15rem .45rem;font-size:1rem;margin-left:.3rem;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){#clock.panic,main.panic,main.panic3{animation:none}#topmenu{transition:none}}
 </style></head><body><main>
-<button id="mute" title="Son">🔊</button>
+<div id="topbtns"><button id="burger" type="button" title="Menu" aria-label="Menu">☰</button><div id="topmenu"><button id="mute" type="button" title="Son">🔊</button><button id="quit" class="hidden" type="button" title="Quitter la partie" aria-label="Quitter la partie">✕</button></div></div>
 <h1>🎤 Devine les lyrics</h1>
 
 <section id="home">
@@ -69,15 +79,17 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
   <small id="song">&nbsp;</small>
   <div id="ytbox" class="hidden"><div id="yt"></div></div>
   <button id="play" class="hidden">▶ Écouter</button>
-  <audio id="aud" controls class="hidden"></audio>
+  <audio id="aud" class="hidden"></audio>
   <div class="line" id="line">…</div>
   <form id="form"><input id="ans" placeholder="Mot manquant…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></form>
-  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="sec hidden" id="keep" title="Lecture / pause de la chanson">⏸</button><button class="sec" id="quit">✕ Quitter</button></div>
+  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="hidden" id="keep" type="button" aria-pressed="true">🎧 Écouter jusqu'à la fin</button></div>
   <p id="msg"></p>
 </section>
 
 <section id="over" class="hidden"><h2 id="overTitle">Partie terminée</h2><p id="overText"></p><div class="row"><button id="again">Rejouer</button><button class="sec" id="menu">Menu</button></div></section>
 <p class="hint"><small>Paroles : LRCLIB · Musique : YouTube (extraits Deezer en secours)</small></p>
+<div class="hint dbg"><small>Debug synchro · lecture <b id="dbgT">–</b> s · décalage <b id="dbgO">0,0</b> s (+ = paroles plus tard)</small>
+<div class="row"><button class="sec" data-o="-0.5">−0,5</button><button class="sec" data-o="-0.1">−0,1</button><button class="sec" data-o="0">0</button><button class="sec" data-o="0.1">+0,1</button><button class="sec" data-o="0.5">+0,5</button></div></div>
 </main>
 <script>
 // 5 catégories. Titres : [titre, artiste, vidéo YouTube, durée de la vidéo en s]
@@ -90,7 +102,7 @@ const CATS=[
  {id:"rap",name:"🎧 Rap & urbain FR",songs:[["Sapés comme jamais","GIMS","3CTuOi6l_Qs",207],["Bella","GIMS","zreqQm1SzgY",228],["Djadja","Aya Nakamura","iPGgnzc34tY",175],["Basique","Orelsan","2bjk26RwjyU",163],["Tout va bien","Orelsan","dq6G2YWoRqA",158],["Dommage","Bigflo & Oli","8AF-Sm8d8yk",203],["Réseaux","Niska","uG8n5mkPLTE",197],["Au DD","PNL","BtyHYIpykN0",291]]}];
 const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
 let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
-const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
+const $=id=>document.getElementById(id),show=id=>{["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("quit").classList.toggle("hidden",id!=="game")};
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 const pick=a=>a[Math.random()*a.length|0];
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -166,33 +178,51 @@ function stopTimer(){clearInterval(timer);timer=null;clearPanic()}
 
 // --- Lecteur YouTube (IFrame API officielle) : chanson entière, on se place où on veut ---
 let yt=null,ytP=null,watch=null,revealT=null,nextT=null,revealing=false,cur=null; // cur : manche synchronisée en cours {L,i,yt}
+// Debug : décalage (s) ajouté aux horodatages LRCLIB pour recaler paroles et audio
+let OFFSET=0;try{OFFSET=+localStorage.dtl_offset||0}catch(e){}
+function setOffset(v){OFFSET=Math.max(-10,Math.min(10,Math.round(v*10)/10));$("dbgO").textContent=(OFFSET>0?"+":"")+OFFSET.toFixed(1).replace(".",",");try{localStorage.dtl_offset=OFFSET}catch(e){}}
+setOffset(OFFSET);
+document.querySelectorAll(".dbg button").forEach(b=>b.addEventListener("click",()=>{const o=+b.dataset.o;setOffset(o?OFFSET+o:0)}));
+setInterval(()=>{try{if(yt&&cur&&cur.yt)$("dbgT").textContent=(yt.getCurrentTime()||0).toFixed(1).replace(".",",")}catch(e){}},250);
 function loadYT(){
   if(ytP)return ytP;
   ytP=new Promise((res,rej)=>{
     window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,fs:0},
-      events:{onReady:()=>res(yt),onError:()=>{if(cur)cur.err=true}}})};
+      events:{onReady:()=>{try{yt.getIframe().tabIndex=-1}catch(e){}res(yt)},onError:()=>{if(cur)cur.err=true},
+        // Anti-triche : pendant que le trou est affiché, toute relance (touche média, etc.) est aussitôt coupée
+        onStateChange:e=>{if(e.data===1&&guessing())yt.pauseVideo()}}})};
     const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>{ytP=null;rej()};document.head.append(sc);
     setTimeout(()=>{if(!yt){ytP=null;rej()}},10000);
   });
   return ytP;
 }
+// --- Anti-triche pendant la recherche du mot (touche média Play, etc.) ---
+// Son coupé + image masquée + remise en pause au point d'arrêt : même relancée, la vidéo ne livre pas la réponse.
+const guessing=()=>!!(target&&!revealing&&cur&&cur.yt&&!cur.replay);
+function lockYT(at){cur.stopAt=at;try{yt.pauseVideo();yt.mute()}catch(e){}$("ytbox").classList.add("veil")}
+function unlockYT(){try{yt&&yt.unMute()}catch(e){}$("ytbox").classList.remove("veil")}
+setInterval(()=>{if(!guessing())return;try{if(yt.getPlayerState()===1){yt.pauseVideo();yt.seekTo(cur.stopAt,true)}}catch(e){}},200);
 function setVol(v){$("aud").volume=v;try{yt&&yt.setVolume(v*100)}catch(e){}}
-function stopMusic(){clearInterval(watch);watch=null;clearTimeout(revealT);clearTimeout(nextT);nextT=null;revealing=false;$("aud").pause();$("play").classList.add("hidden");$("keep").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
+function stopMusic(){if(cur)cur.replay=false;clearTimeout(replayT);$("skip").textContent="Passer";clearInterval(watch);watch=null;clearTimeout(revealT);clearTimeout(nextT);nextT=null;revealing=false;$("aud").pause();$("play").classList.add("hidden");$("keep").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
 $("play").addEventListener("click",()=>{try{yt.playVideo()}catch(e){}});
-// Pendant la manche : ⏸ met en pause ; après la réponse, la pause enchaîne sur le round suivant.
-// ▶ annule le passage automatique pour continuer à écouter/chanter.
+// Anti-triche : l'extrait de secours ne se joue qu'une fois (pas de contrôles, toute relance est coupée)
+$("aud").addEventListener("play",()=>{const a=$("aud");if(a.dataset.done)a.pause();else a.dataset.done="1"});
+// Interrupteur « Écouter jusqu'à la fin » (vert par défaut) : n'agit jamais sur lecture/pause,
+// il décide seulement si, après la réponse, la chanson continue jusqu'au bout ou si on enchaîne.
+let keepOn=true;try{keepOn=localStorage.dtl_keep!=="0"}catch(e){}
+function setKeep(v){
+  keepOn=v;const b=$("keep");b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);
+  b.title=v?"Activé : après ta réponse, la chanson continue jusqu'à la fin (« Suite → » pour passer). Clique pour désactiver."
+           :"Désactivé : après ta réponse, on passe à la manche suivante. Clique pour écouter la chanson jusqu'à la fin.";
+  try{localStorage.dtl_keep=v?"1":"0"}catch(e){}
+}
+setKeep(keepOn);
 $("keep").addEventListener("click",()=>{
-  if(!yt||!cur||!cur.yt)return;
-  const g=gid;
-  try{
-    if(yt.getPlayerState()===1){
-      yt.pauseVideo();$("keep").textContent="♪";
-      if(revealing){clearTimeout(revealT);clearTimeout(nextT);nextT=setTimeout(()=>advance(g),1600)}
-    }else{
-      clearTimeout(revealT);clearTimeout(nextT);nextT=null;
-      yt.playVideo();$("keep").textContent="⏸";
-    }
-  }catch(e){}
+  setKeep(!keepOn);
+  if(!revealing)return;
+  const g=gid;clearTimeout(revealT);clearTimeout(nextT);nextT=null;
+  if(keepOn){$("skip").textContent="Suite →";$("skip").disabled=false}
+  else{$("skip").textContent="Passer";$("skip").disabled=true;nextT=setTimeout(()=>advance(g),1600)}
 });
 
 // Paroles synchronisées « [mm:ss.xx] texte » → [{t, text}]
@@ -202,9 +232,32 @@ const goodLine=x=>x&&x.text.split(/\s+/).length>=4&&x.text.split(/\s+/).some(w=>
 function setBlank(text){
   const words=text.trim().split(/\s+/).map(esc),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
   const i=cand.length?pick(cand):words.length-1;
-  target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
+  target=words[i].replace(/^[("¿¡«]+|[.,!?;:)"…»]+$/g,"");words[i]=`<span class="blank" style="width:${Math.max(3,target.length)}ch"></span>`; // trou vide : la réponse n'est jamais dans la page
+  // Manche YouTube synchronisée : bouton pour réécouter les paroles d'avant, juste à côté du trou
+  if(cur&&cur.yt)words[i]+=`<button type="button" id="replay" class="sec" title="Réécouter les paroles d'avant" aria-label="Réécouter les paroles d'avant">🔁</button>`;
   $("line").className="line";$("line").innerHTML="« "+words.join(" ")+" »";
 }
+// Réécoute : on rejoue quelques secondes avant la ligne à trou, puis on recoupe au même point d'arrêt
+let replayT=null;
+function replay(){
+  if(!guessing()||cur.replay)return;
+  const {L,i}=cur,g=gid,ti=L[i].t,end=Math.max(0,ti+OFFSET)-.25;
+  let s=(L[i-2]||L[i-1]||{t:0}).t;s=Math.min(ti-4,Math.max(ti-12,s));
+  const from=Math.max(0,s+OFFSET),b=$("replay");
+  cur.replay=true;if(b)b.disabled=true;
+  const done=()=>{clearInterval(watch);watch=null;clearTimeout(replayT);
+    if(g!==gid||!cur||!cur.replay)return;cur.replay=false;
+    if(!target)return;
+    lockYT(cur.stopAt);const r=$("replay");if(r)r.disabled=false;$("ans").focus()};
+  try{unlockYT();setVol(timer&&left<=5?.35:1);yt.seekTo(from,true);yt.playVideo()}catch(e){done();return}
+  clearInterval(watch);
+  watch=setInterval(()=>{
+    if(g!==gid||!target||!cur||!cur.replay){clearInterval(watch);watch=null;return}
+    try{if(yt.getPlayerState()===1&&(yt.getCurrentTime()||0)>=end)done()}catch(e){done()}
+  },60);
+  replayT=setTimeout(done,(end-from+5)*1000);
+}
+$("line").addEventListener("click",e=>{if(e.target.closest("#replay"))replay()});
 function ready(g){if(g!==gid)return;$("ok").disabled=false;$("skip").disabled=false;busy=false;$("ans").focus();if(type==="duel")startTimer()}
 
 // --- Tableau des 5 catégories : une catégorie prise n'est plus disponible ---
@@ -255,7 +308,7 @@ async function next(tries=0){
     const lines=s.plainLyrics.split("\n").filter(l=>l.trim().split(/\s+/).length>=4);
     if(!lines.length)throw 0;
     setBlank(pick(lines));
-    findPreview(t,a).then(tr=>{if(g!==gid)return;$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}});
+    findPreview(t,a).then(tr=>{if(g!==gid)return;$("aud").classList.toggle("hidden",!tr);if(tr){delete $("aud").dataset.done;$("aud").src=tr.preview;$("aud").play().catch(()=>{})}});
     $("ytbox").classList.add("hidden");ready(g);
   }catch(e){if(g!==gid)return;if(tries<4)return next(tries+1);$("line").textContent="Réseau indisponible. Réessaie.";busy=false;$("skip").disabled=false}
 }
@@ -265,8 +318,8 @@ function listen(g,vid,L,i){
   const ti=L[i].t,start=0;
   cur={L,i,yt:true};$("aud").classList.add("hidden");$("ytbox").classList.remove("hidden");
   $("line").className="line sing";$("line").textContent="🎧 Écoute…";
-  $("keep").classList.remove("hidden");$("keep").textContent="⏸";
-  setVol(1);yt.loadVideoById({videoId:vid,startSeconds:start});
+  $("keep").classList.remove("hidden");
+  unlockYT();setVol(1);yt.loadVideoById({videoId:vid,startSeconds:start});
   const t0=performance.now();let shown=-2;
   const stop=()=>{clearInterval(watch);watch=null;$("play").classList.add("hidden")};
   watch=setInterval(()=>{
@@ -277,23 +330,35 @@ function listen(g,vid,L,i){
     // Vidéo indisponible ou rien ne démarre : on passe sans musique
     if(cur.err||(el>15&&c<start+.5)){stop();try{yt.stopVideo()}catch(e){}cur.yt=false;$("ytbox").classList.add("hidden");$("keep").classList.add("hidden");setBlank(L[i].text);ready(g);return}
     if(st!==1)return; // paroles karaoké seulement quand le son joue vraiment
-    let k=-1;for(let j=0;j<i;j++)if(L[j].t<=c)k=j;
+    let k=-1;for(let j=0;j<i;j++)if(L[j].t+OFFSET<=c)k=j;
     if(k!==shown){shown=k;$("line").textContent=k>=0&&L[k].text?L[k].text:"🎵 …"}
-    if(c>=ti-.25){stop();yt.pauseVideo();$("keep").textContent="♪";setBlank(L[i].text);ready(g)}
+    if(c>=Math.max(0,ti+OFFSET)-.25){stop();lockYT(c);setBlank(L[i].text);ready(g)}
   },60);
 }
 // Après la réponse : on fait entendre la vraie ligne. Renvoie sa durée en ms.
 function reveal(){
   if(!cur||!cur.yt)return 0;
   const {L,i}=cur,d=Math.min(8,Math.max(2,L[i+1].t-L[i].t))+.4;
-  try{setVol(1);yt.seekTo(L[i].t,true);yt.playVideo();$("keep").textContent="⏸"}catch(e){return 0}
-  revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}$("keep").textContent="♪"},d*1000);
+  try{unlockYT();setVol(1);yt.seekTo(Math.max(0,L[i].t+OFFSET),true);yt.playVideo()}catch(e){return 0}
+  // « Écouter jusqu'à la fin » désactivé : on coupe après la ligne
+  if(!keepOn)revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}},d*1000);
+  // Karaoké continu : une fois la ligne à trou passée, les paroles suivantes défilent si on continue à écouter
+  const g=gid;let shown=i;clearInterval(watch);
+  watch=setInterval(()=>{
+    if(g!==gid||!revealing){clearInterval(watch);watch=null;return}
+    let c;try{const st=yt.getPlayerState();
+      if(st===0&&keepOn&&!nextT){advance(g);return} // chanson terminée : manche suivante
+      if(st!==1)return;c=yt.getCurrentTime()||0}catch(e){return}
+    let k=i;for(let j=i+1;j<L.length;j++)if(L[j].t+OFFSET<=c)k=j;
+    if(k!==shown&&k>i){shown=k;$("line").className="line sing";$("line").textContent=L[k].text||"🎵 …"}
+  },100);
   return d*1000;
 }
 
 function resolve(good,why){
   if(!target||busy)return;busy=true;stopTimer();$("ok").disabled=true;$("skip").disabled=true;
-  $("line").innerHTML=$("line").innerHTML.replace(/<span class="blank">(.*?)<\/span>/,'<span class="reveal">$1</span>');
+  if(cur)cur.replay=false;clearTimeout(replayT);
+  $("line").innerHTML=$("line").innerHTML.replace(/<span class="blank"[^>]*><\/span>/,()=>`<span class="reveal">${target}</span>`);$("replay")?.remove();
   $("msg").className=good?"ok":"ko";
   if(type==="solo"&&cat)taken[cat.id]={ok:good};
   if(type==="solo"){
@@ -305,8 +370,10 @@ function resolve(good,why){
     else $("msg").textContent=`${why||"❌"} C'était « ${target} »`;
     $("d1").textContent=pts[0];$("d2").textContent=pts[1];round++;
   }
-  target=null;revealing=true;const wait=Math.max(1600,reveal());
-  nextT=setTimeout(()=>advance(gid),wait);
+  target=null;revealing=true;const d=reveal();
+  // Écoute jusqu'à la fin : pas d'enchaînement auto, « Suite → » pour passer
+  if(keepOn&&d){$("skip").textContent="Suite →";$("skip").disabled=false}
+  else nextT=setTimeout(()=>advance(gid),Math.max(1600,d));
 }
 function advance(g){
   nextT=null;revealing=false;
@@ -339,7 +406,10 @@ $("start").addEventListener("click",start);$("again").addEventListener("click",s
 function home(){gid++;$("game").classList.remove("picking");stopTimer();target=null;stopMusic();show("home")}
 $("menu").addEventListener("click",home);$("quit").addEventListener("click",home);
 $("ok").addEventListener("click",()=>{if(target)resolve(norm($("ans").value)===norm(target))});
-$("skip").addEventListener("click",()=>{if(target)resolve(false,"⏭️")});
+$("skip").addEventListener("click",()=>{
+  if(revealing){clearTimeout(revealT);clearTimeout(nextT);advance(gid);return}
+  if(target)resolve(false,"⏭️");
+});
 // Entrée valide la réponse ; on n'intercepte rien d'autre pour ne pas bloquer la saisie
 $("form").addEventListener("submit",e=>{e.preventDefault();$("ok").click()});
 </script></body></html>
