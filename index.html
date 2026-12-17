@@ -72,7 +72,7 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
   <audio id="aud" controls class="hidden"></audio>
   <div class="line" id="line">…</div>
   <form id="form"><input id="ans" placeholder="Mot manquant…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></form>
-  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="sec" id="quit">✕ Quitter</button></div>
+  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer</button><button class="sec hidden" id="keep" title="Lecture / pause de la chanson">⏸</button><button class="sec" id="quit">✕ Quitter</button></div>
   <p id="msg"></p>
 </section>
 
@@ -165,7 +165,7 @@ function tick(sec){
 function stopTimer(){clearInterval(timer);timer=null;clearPanic()}
 
 // --- Lecteur YouTube (IFrame API officielle) : chanson entière, on se place où on veut ---
-let yt=null,ytP=null,watch=null,revealT=null,cur=null; // cur : manche synchronisée en cours {L,i,yt}
+let yt=null,ytP=null,watch=null,revealT=null,nextT=null,revealing=false,cur=null; // cur : manche synchronisée en cours {L,i,yt}
 function loadYT(){
   if(ytP)return ytP;
   ytP=new Promise((res,rej)=>{
@@ -177,8 +177,23 @@ function loadYT(){
   return ytP;
 }
 function setVol(v){$("aud").volume=v;try{yt&&yt.setVolume(v*100)}catch(e){}}
-function stopMusic(){clearInterval(watch);watch=null;clearTimeout(revealT);$("aud").pause();$("play").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
+function stopMusic(){clearInterval(watch);watch=null;clearTimeout(revealT);clearTimeout(nextT);nextT=null;revealing=false;$("aud").pause();$("play").classList.add("hidden");$("keep").classList.add("hidden");try{yt&&yt.pauseVideo()}catch(e){}}
 $("play").addEventListener("click",()=>{try{yt.playVideo()}catch(e){}});
+// Pendant la manche : ⏸ met en pause ; après la réponse, la pause enchaîne sur le round suivant.
+// ▶ annule le passage automatique pour continuer à écouter/chanter.
+$("keep").addEventListener("click",()=>{
+  if(!yt||!cur||!cur.yt)return;
+  const g=gid;
+  try{
+    if(yt.getPlayerState()===1){
+      yt.pauseVideo();$("keep").textContent="♪";
+      if(revealing){clearTimeout(revealT);clearTimeout(nextT);nextT=setTimeout(()=>advance(g),1600)}
+    }else{
+      clearTimeout(revealT);clearTimeout(nextT);nextT=null;
+      yt.playVideo();$("keep").textContent="⏸";
+    }
+  }catch(e){}
+});
 
 // Paroles synchronisées « [mm:ss.xx] texte » → [{t, text}]
 function parseLRC(src){return src.split("\n").map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>({t:+m[1]*60+ +m[2],text:m[3].trim()}))}
@@ -250,6 +265,7 @@ function listen(g,vid,L,i){
   const ti=L[i].t,start=0;
   cur={L,i,yt:true};$("aud").classList.add("hidden");$("ytbox").classList.remove("hidden");
   $("line").className="line sing";$("line").textContent="🎧 Écoute…";
+  $("keep").classList.remove("hidden");$("keep").textContent="⏸";
   setVol(1);yt.loadVideoById({videoId:vid,startSeconds:start});
   const t0=performance.now();let shown=-2;
   const stop=()=>{clearInterval(watch);watch=null;$("play").classList.add("hidden")};
@@ -259,19 +275,19 @@ function listen(g,vid,L,i){
     // Lecture auto bloquée par le navigateur : bouton pour lancer à la main
     $("play").classList.toggle("hidden",st===1||st===3||el<2.5);
     // Vidéo indisponible ou rien ne démarre : on passe sans musique
-    if(cur.err||(el>15&&c<start+.5)){stop();try{yt.stopVideo()}catch(e){}cur.yt=false;$("ytbox").classList.add("hidden");setBlank(L[i].text);ready(g);return}
+    if(cur.err||(el>15&&c<start+.5)){stop();try{yt.stopVideo()}catch(e){}cur.yt=false;$("ytbox").classList.add("hidden");$("keep").classList.add("hidden");setBlank(L[i].text);ready(g);return}
     if(st!==1)return; // paroles karaoké seulement quand le son joue vraiment
     let k=-1;for(let j=0;j<i;j++)if(L[j].t<=c)k=j;
     if(k!==shown){shown=k;$("line").textContent=k>=0&&L[k].text?L[k].text:"🎵 …"}
-    if(c>=ti-.25){stop();yt.pauseVideo();setBlank(L[i].text);ready(g)}
+    if(c>=ti-.25){stop();yt.pauseVideo();$("keep").textContent="♪";setBlank(L[i].text);ready(g)}
   },60);
 }
 // Après la réponse : on fait entendre la vraie ligne. Renvoie sa durée en ms.
 function reveal(){
   if(!cur||!cur.yt)return 0;
   const {L,i}=cur,d=Math.min(8,Math.max(2,L[i+1].t-L[i].t))+.4;
-  try{setVol(1);yt.seekTo(L[i].t,true);yt.playVideo()}catch(e){return 0}
-  revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}},d*1000);
+  try{setVol(1);yt.seekTo(L[i].t,true);yt.playVideo();$("keep").textContent="⏸"}catch(e){return 0}
+  revealT=setTimeout(()=>{try{yt.pauseVideo()}catch(e){}$("keep").textContent="♪"},d*1000);
   return d*1000;
 }
 
@@ -289,8 +305,13 @@ function resolve(good,why){
     else $("msg").textContent=`${why||"❌"} C'était « ${target} »`;
     $("d1").textContent=pts[0];$("d2").textContent=pts[1];round++;
   }
-  target=null;const g=gid,wait=Math.max(1600,reveal());
-  setTimeout(()=>{if(g!==gid)return;if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else board()},wait);
+  target=null;revealing=true;const wait=Math.max(1600,reveal());
+  nextT=setTimeout(()=>advance(gid),wait);
+}
+function advance(g){
+  nextT=null;revealing=false;
+  if(g!==gid)return;
+  if(type==="solo"?lives<=0:round>=DUEL_ROUNDS)end();else board();
 }
 
 function end(){
