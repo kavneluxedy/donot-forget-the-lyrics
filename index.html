@@ -14,7 +14,8 @@ input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
 .reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
 audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
-.names{display:flex;gap:.5rem}.names input{margin:.3rem 0}
+.names{display:flex;gap:.5rem}
+.range{display:block;margin:.6rem 0}.range input{padding:0;accent-color:var(--acc);background:none}.names input{margin:.3rem 0}
 .p1{color:var(--p1)}.p2{color:var(--p2)}
 .turn{font-size:1.2rem;font-weight:700;padding:.4rem;border-radius:10px;margin-bottom:.5rem}
 .turn.p1{background:#38bdf822}.turn.p2{background:#fb923c22}
@@ -45,7 +46,9 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
   <p id="soloInfo"><small>3 vies. Une erreur ou un passage coûte une vie.</small></p>
   <div id="duelInfo" class="hidden">
     <div class="names"><input id="n1" placeholder="Joueur 1" maxlength="14"><input id="n2" placeholder="Joueur 2" maxlength="14"></div>
-    <small>10 manches, chacun son tour, 15 s par manche.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
+    <label class="range">⏱️ Temps par manche : <b id="dtimeVal">15 s</b>
+      <input type="range" id="dtime" min="15" max="60" step="5" value="15" aria-label="Temps par manche en secondes"></label>
+    <small>10 manches, chacun son tour.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
   </div>
   <p><button id="start">▶ Jouer</button></p>
 </section>
@@ -71,7 +74,8 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
 <script>
 const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","Maître Gims"]];
 const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
-const DUEL_ROUNDS=10,DUEL_TIME=15;
+const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
+let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
 const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 const pick=a=>a[Math.random()*a.length|0];
@@ -82,6 +86,10 @@ let names=["",""],pts=[0,0],round=0,timer=null,left=0; // duel
 
 function choose(group,attr,set){document.querySelectorAll(`#${group} button`).forEach(b=>b.addEventListener("click",()=>{set(b.dataset[attr]);document.querySelectorAll(`#${group} button`).forEach(x=>x.className=x===b?"on":"sec")}))}
 choose("opts","m",v=>songs=v);
+function fmtTime(v){return v>=60?"1 min":v+" s"}
+function setTime(v){DUEL_TIME=Math.min(TIME_MAX,Math.max(TIME_MIN,Math.round(+v/5)*5||TIME_MIN));$("dtime").value=DUEL_TIME;$("dtimeVal").textContent=fmtTime(DUEL_TIME);try{localStorage.dtl_time=DUEL_TIME}catch(e){}}
+try{setTime(localStorage.dtl_time||15)}catch(e){setTime(15)}
+$("dtime").addEventListener("input",e=>setTime(e.target.value));
 choose("types","t",v=>{type=v;$("soloInfo").classList.toggle("hidden",v!=="solo");$("duelInfo").classList.toggle("hidden",v!=="duel")});
 
 function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script"),t=setTimeout(()=>{sc.remove();rej()},6000);
