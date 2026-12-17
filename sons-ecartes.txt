@@ -80,23 +80,6 @@ Format : Titre — Artiste  [cause]
 - Désolé — Sexion d'Assaut  [A: vidéo/durée]
 - Bande organisée — Jul  [A: vidéo/durée]
 
-## Variété FR : valides mais non retenus (pour garder 40 titres)
-(vidéo et durée déjà vérifiées, à réintégrer si on veut agrandir la catégorie)
-- Ma meilleure ennemie — Stromae  [id j-RpvIuazmc, 169 s, chaîne : League of Legends]
-- Les Feuilles mortes — Yves Montand  [id Xo1C6E7jbPw, 199 s, chaîne : Δημήτρης Βογιατζόγλου]
-- La Mer — Charles Trenet  [id ka--QM_tJ-s, 202 s, chaîne : latviia]
-- Que je t'aime — Johnny Hallyday  [id XSNsjEBrLQQ, 199 s, chaîne : Koen De Bruyn]
-- Allumer le feu — Johnny Hallyday  [id LLTeSXlCr9U, 360 s, chaîne : Rom 1]
-- Mourir sur scène — Dalida  [id NN2mxivM8Bo, 238 s, chaîne : Dalida International]
-- Les Mots bleus — Christophe  [id xJq3g5jG8Vo, 247 s, chaîne : INA Chansons]
-- La Javanaise — Serge Gainsbourg  [id V6gjzNm6dA0, 148 s, chaîne : RTS Archives]
-- Désenchantée — Mylène Farmer  [id lzGmpqN9zZc, 307 s, chaîne : prokoman1]
-- On va s'aimer — Gilbert Montagné  [id v0eR5lnYuqU, 243 s, chaîne : Gilbert Montagné]
-- Tata Yoyo — Annie Cordy  [id tR5ucaaXcGU, 155 s, chaîne : Nostalgies 60'-70'-80']
-- Ma philosophie — Amel Bent  [id D38EUIll1pM, 182 s, chaîne : Amel Bent]
-- Mon amant de Saint-Jean — Lucienne Delyle  [id X_2DCxAIv0E, 188 s, chaîne : Chansons, Folklore et Variété]
-- Tourner dans le vide — Indila  [id vtNJMAyeP0s, 251 s, chaîne : Indila]
-
 ## À surveiller (retenus mais vidéos non officielles, risque de lecture bloquée)
 - Mon Everest — Soprano [5poBPMBHgD0]
 - Tchikita — Jul [qmtWgkxMlRw]
