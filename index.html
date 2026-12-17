@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devine les lyrics</title>
+<style>
+:root{--bg:#14111f;--card:#1e1a30;--acc:#7c5cff;--ok:#4ade80;--ko:#f87171}
+*{box-sizing:border-box}body{margin:0;font:18px system-ui,sans-serif;background:radial-gradient(circle at top,#2a2050,var(--bg));color:#eee;min-height:100vh;display:grid;place-items:center;padding:1rem}
+main{width:100%;max-width:560px;background:var(--card);border-radius:20px;padding:1.5rem;box-shadow:0 20px 60px #0008;text-align:center}
+h1{margin:.2rem 0}small,.hint{opacity:.6}button,input{font:inherit;padding:.7rem 1.2rem;border-radius:10px;border:0}
+button{background:var(--acc);color:#fff;cursor:pointer}button.sec{background:#363052}button:disabled{opacity:.4}
+input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
+.bar{display:flex;justify-content:space-between;margin-bottom:1rem}
+.line{font-size:1.5rem;margin:1.2rem 0;line-height:1.4}.blank{border-bottom:3px solid var(--acc);padding:0 1rem;color:transparent}
+.reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
+audio{width:100%;margin:.5rem 0}.hidden{display:none}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.opts{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0}.opts button.on{outline:3px solid #fff}
+</style></head><body><main>
+<h1>🎤 Devine les lyrics</h1>
+<section id="home">
+  <p>Un mot manque dans une ligne de la chanson. Retrouve-le&nbsp;!<br><small>Tu as 3 vies.</small></p>
+  <div class="opts" id="opts"><button data-m="all" class="on">Tout</button><button data-m="fr" class="sec">🇫🇷 Français</button><button data-m="int" class="sec">🌍 International</button></div>
+  <button id="start">▶ Jouer</button>
+</section>
+<section id="game" class="hidden">
+  <div class="bar"><span>Score : <b id="score">0</b></span><span id="lives">❤️❤️❤️</span></div>
+  <small id="song">&nbsp;</small>
+  <audio id="aud" controls class="hidden"></audio>
+  <div class="line" id="line">…</div>
+  <input id="ans" placeholder="Mot manquant…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="row"><button id="ok">Valider</button><button class="sec" id="skip">Passer (−1 ❤️)</button></div>
+  <p id="msg"></p>
+</section>
+<section id="over" class="hidden"><h2>Partie terminée</h2><p>Score : <b id="final"></b><br><small id="best"></small></p><button id="again">Rejouer</button></section>
+<p class="hint"><small>Paroles : LRCLIB · Extraits : Deezer</small></p>
+</main>
+<script>
+const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","Maître Gims"]];
+const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
+const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const pick=a=>a[Math.random()*a.length|0];
+let mode="all",score=0,lives=3,target=null,busy=false;
+document.querySelectorAll("#opts button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#opts button").forEach(x=>{x.className=x===b?"on":"sec"})});
+function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script"),t=setTimeout(()=>{sc.remove();rej()},6000);
+  window[cb]=d=>{clearTimeout(t);res(d);sc.remove();delete window[cb]};sc.onerror=()=>{clearTimeout(t);sc.remove();rej()};
+  sc.src=`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=5&output=jsonp&callback=${cb}`;document.head.append(sc)})}
+function hearts(){$("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives)}
+async function next(tries=0){
+  busy=true;target=null;$("msg").textContent="";$("msg").className="";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;
+  const [t,a]=pick(mode==="fr"?FR:mode==="int"?INT:FR.concat(INT));
+  try{
+    const r=await (await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`)).json();
+    const s=r.find(x=>x.plainLyrics);if(!s)throw 0;
+    const lines=s.plainLyrics.split("\n").filter(l=>l.trim().split(/\s+/).length>=4);
+    const words=pick(lines).trim().split(/\s+/),cand=words.map((w,i)=>i).filter(i=>norm(words[i]).length>=4);
+    const i=cand.length?pick(cand):words.length-1;
+    target=words[i].replace(/^[("¿¡]+|[.,!?;:)"…]+$/g,"");words[i]=`<span class="blank">${target}</span>`;
+    $("line").innerHTML="« "+words.join(" ")+" »";$("song").textContent=`${s.trackName} — ${s.artistName}`;
+    deezer(`artist:"${a}" track:"${t}"`).then(d=>{const tr=(d.data||[]).find(x=>x.preview);$("aud").classList.toggle("hidden",!tr);if(tr){$("aud").src=tr.preview;$("aud").play().catch(()=>{})}}).catch(()=>$("aud").classList.add("hidden"));
+    $("ok").disabled=false;busy=false;$("ans").focus();
+  }catch(e){if(tries<4)return next(tries+1);$("line").textContent="Réseau indisponible. Réessaie.";busy=false;$("skip").disabled=false}
+}
+function resolve(good){
+  if(!target||busy)return;busy=true;$("ok").disabled=true;
+  $("line").innerHTML=$("line").innerHTML.replace(/<span class="blank">(.*?)<\/span>/,'<span class="reveal">$1</span>');
+  if(good){$("score").textContent=++score;$("msg").className="ok";$("msg").textContent="✅ Bravo !"}
+  else{lives--;hearts();$("msg").className="ko";$("msg").textContent=`❌ C'était « ${target} »`}
+  target=null;
+  setTimeout(()=>{if(lives<=0)end();else next()},1600);
+}
+function end(){$("aud").pause();const b=Math.max(score,+localStorage.dtl_best||0);localStorage.dtl_best=b;$("final").textContent=score;$("best").textContent="Meilleur score : "+b;show("over")}
+function start(){score=0;lives=3;$("score").textContent=0;hearts();show("game");next()}
+$("start").onclick=$("again").onclick=start;
+$("ok").onclick=()=>target&&resolve(norm($("ans").value)===norm(target));
+$("skip").onclick=()=>target&&resolve(false);
+$("ans").onkeydown=e=>e.key==="Enter"&&$("ok").click();
+</script></body></html>
