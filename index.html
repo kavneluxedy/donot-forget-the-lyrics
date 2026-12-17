@@ -14,14 +14,27 @@ input{background:#2a2540;color:#eee;width:100%;text-align:center;margin:.5rem 0}
 .reveal{color:var(--ok);font-weight:700}#msg{min-height:1.6rem;font-weight:600}.ok{color:var(--ok)}.ko{color:var(--ko)}
 audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
-.names{display:flex;gap:.5rem}.names input{margin:.3rem 0}
+.names{display:flex;gap:.5rem}
+.range{display:block;margin:.6rem 0}.range input{padding:0;accent-color:var(--acc);background:none}.names input{margin:.3rem 0}
 .p1{color:var(--p1)}.p2{color:var(--p2)}
 .turn{font-size:1.2rem;font-weight:700;padding:.4rem;border-radius:10px;margin-bottom:.5rem}
 .turn.p1{background:#38bdf822}.turn.p2{background:#fb923c22}
 .timer{height:8px;background:#363052;border-radius:4px;overflow:hidden;margin:.3rem 0}
 .timer div{height:100%;background:var(--ok);width:100%}
 .score2{display:flex;justify-content:space-around;font-size:1.1rem}
+.clockrow{display:flex;align-items:center;gap:.6rem}.clockrow .timer{flex:1}
+#clock{font:800 1.6rem ui-monospace,monospace;min-width:2.6ch;color:var(--ok);font-variant-numeric:tabular-nums}
+#clock.warn{color:#facc15}
+#clock.panic{color:var(--ko);font-size:2.4rem;animation:beat 1s infinite}
+@keyframes beat{0%{transform:scale(1.5)}25%{transform:scale(1)}100%{transform:scale(1)}}
+main.panic{animation:glow 1s infinite}
+main.panic3{animation:glow .5s infinite,shake .25s infinite}
+@keyframes glow{0%,100%{box-shadow:0 20px 60px #0008,0 0 0 0 #f8717100}50%{box-shadow:0 20px 60px #0008,0 0 0 6px #f87171aa}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#mute{position:fixed;top:.6rem;right:.6rem;padding:.4rem .6rem;background:#363052}
+@media (prefers-reduced-motion:reduce){#clock.panic,main.panic,main.panic3{animation:none}}
 </style></head><body><main>
+<button id="mute" title="Son">🔊</button>
 <h1>🎤 Devine les lyrics</h1>
 
 <section id="home">
@@ -33,7 +46,9 @@ audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex
   <p id="soloInfo"><small>3 vies. Une erreur ou un passage coûte une vie.</small></p>
   <div id="duelInfo" class="hidden">
     <div class="names"><input id="n1" placeholder="Joueur 1" maxlength="14"><input id="n2" placeholder="Joueur 2" maxlength="14"></div>
-    <small>10 manches, chacun son tour, 15 s par manche.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
+    <label class="range">⏱️ Temps par manche : <b id="dtimeVal">15 s</b>
+      <input type="range" id="dtime" min="15" max="60" step="5" value="15" aria-label="Temps par manche en secondes"></label>
+    <small>10 manches, chacun son tour.<br>Bonne réponse : 10 pts + 1 pt par seconde restante.</small>
   </div>
   <p><button id="start">▶ Jouer</button></p>
 </section>
@@ -43,7 +58,7 @@ audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex
   <div id="duelBar" class="hidden">
     <div class="score2"><span class="p1"><span id="d1n"></span> : <b id="d1">0</b></span><small id="round"></small><span class="p2"><span id="d2n"></span> : <b id="d2">0</b></span></div>
     <div class="turn" id="turn"></div>
-    <div class="timer"><div id="bar"></div></div>
+    <div class="clockrow"><div class="timer"><div id="bar"></div></div><div id="clock">15</div></div>
   </div>
   <small id="song">&nbsp;</small>
   <audio id="aud" controls class="hidden"></audio>
@@ -59,7 +74,8 @@ audio{width:100%;margin:.5rem 0}.hidden{display:none!important}.row{display:flex
 <script>
 const FR=[["Alors on danse","Stromae"],["Papaoutai","Stromae"],["Formidable","Stromae"],["Dernière danse","Indila"],["La Bohème","Charles Aznavour"],["Non, je ne regrette rien","Edith Piaf"],["La Vie en rose","Edith Piaf"],["Mistral gagnant","Renaud"],["Je te promets","Johnny Hallyday"],["Ne me quitte pas","Jacques Brel"],["Champs-Élysées","Joe Dassin"],["Foule sentimentale","Alain Souchon"],["Tous les mêmes","Stromae"],["Je veux","Zaz"],["Sapés comme jamais","Maître Gims"]];
 const INT=[["Shape of You","Ed Sheeran"],["Bohemian Rhapsody","Queen"],["Let It Be","The Beatles"],["Billie Jean","Michael Jackson"],["Hello","Adele"],["Someone Like You","Adele"],["Yesterday","The Beatles"],["Imagine","John Lennon"],["Wonderwall","Oasis"],["Shake It Off","Taylor Swift"],["Rolling in the Deep","Adele"],["Hotel California","Eagles"]];
-const DUEL_ROUNDS=10,DUEL_TIME=15;
+const DUEL_ROUNDS=10,TIME_MIN=15,TIME_MAX=60;
+let DUEL_TIME=15; // temps par manche, réglable de 15 s à 1 min sur l'écran d'accueil
 const $=id=>document.getElementById(id),show=id=>["home","game","over"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 const pick=a=>a[Math.random()*a.length|0];
@@ -70,6 +86,10 @@ let names=["",""],pts=[0,0],round=0,timer=null,left=0; // duel
 
 function choose(group,attr,set){document.querySelectorAll(`#${group} button`).forEach(b=>b.addEventListener("click",()=>{set(b.dataset[attr]);document.querySelectorAll(`#${group} button`).forEach(x=>x.className=x===b?"on":"sec")}))}
 choose("opts","m",v=>songs=v);
+function fmtTime(v){return v>=60?"1 min":v+" s"}
+function setTime(v){DUEL_TIME=Math.min(TIME_MAX,Math.max(TIME_MIN,Math.round(+v/5)*5||TIME_MIN));$("dtime").value=DUEL_TIME;$("dtimeVal").textContent=fmtTime(DUEL_TIME);try{localStorage.dtl_time=DUEL_TIME}catch(e){}}
+try{setTime(localStorage.dtl_time||15)}catch(e){setTime(15)}
+$("dtime").addEventListener("input",e=>setTime(e.target.value));
 choose("types","t",v=>{type=v;$("soloInfo").classList.toggle("hidden",v!=="solo");$("duelInfo").classList.toggle("hidden",v!=="duel")});
 
 function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script"),t=setTimeout(()=>{sc.remove();rej()},6000);
@@ -83,14 +103,42 @@ function duelHud(){
   $("round").textContent=`Manche ${Math.min(round+1,DUEL_ROUNDS)}/${DUEL_ROUNDS}`;
   const p=player();$("turn").className="turn p"+(p+1);$("turn").textContent=`À ${names[p]} de jouer !`;
 }
+// --- Son : bips synthétisés (Web Audio), créés au premier clic ---
+let ac=null,muted=false;try{muted=localStorage.dtl_mute==="1"}catch(e){}
+function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(freq,dur,vol=.25,wave="square"){
+  if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+function buzz(ms){if(!muted)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function setMute(m){muted=m;$("mute").textContent=m?"🔇":"🔊";try{localStorage.dtl_mute=m?"1":"0"}catch(e){}}
+setMute(muted);$("mute").addEventListener("click",()=>{initAudio();setMute(!muted)});
+
+// --- Chrono du duel : les 5 dernières secondes font monter la pression ---
+let lastSec=null;
+function clearPanic(){$("clock").className="";document.querySelector("main").classList.remove("panic","panic3");$("aud").volume=1}
 function startTimer(){
-  stopTimer();left=DUEL_TIME;$("bar").style.width="100%";$("bar").style.background="var(--ok)";
+  stopTimer();left=DUEL_TIME;lastSec=null;$("bar").style.width="100%";$("bar").style.background="var(--ok)";$("clock").textContent=DUEL_TIME;
   const t0=performance.now();
   timer=setInterval(()=>{left=Math.max(0,DUEL_TIME-(performance.now()-t0)/1000);
-    $("bar").style.width=(left/DUEL_TIME*100)+"%";if(left<5)$("bar").style.background="var(--ko)";
-    if(left<=0){stopTimer();resolve(false,"⏱️ Temps écoulé !")}},100);
+    const sec=Math.ceil(left);
+    $("bar").style.width=(left/DUEL_TIME*100)+"%";$("bar").style.background=left<=5?"var(--ko)":left<=8?"#facc15":"var(--ok)";
+    if(sec!==lastSec){lastSec=sec;$("clock").textContent=sec;tick(sec)}
+    if(left<=0){stopTimer();beep(110,.7,.35,"sawtooth");beep(82,.7,.35,"sawtooth");buzz([200,80,400]);resolve(false,"⏱️ Temps écoulé !")}},50);
 }
-function stopTimer(){clearInterval(timer);timer=null}
+function tick(sec){
+  const m=document.querySelector("main"),c=$("clock");
+  if(sec>8||sec<=0)return;
+  if(sec>5){c.className="warn";beep(660,.05,.08);return}
+  // 5…1 : chiffre géant qui bat, cadre qui clignote, bips de plus en plus aigus, vibration
+  c.className="";void c.offsetWidth;c.className="panic";       // relance l'animation à chaque seconde
+  m.classList.add("panic");m.classList.toggle("panic3",sec<=3);
+  $("aud").volume=.35;                                          // on baisse la musique pour entendre le tic-tac
+  beep(880+(5-sec)*160,.09,.3);buzz(sec<=3?120:60);
+  if(sec<=3)setTimeout(()=>{if(timer)beep(1200+(3-sec)*200,.06,.2)},500); // double bip : le rythme s'accélère
+}
+function stopTimer(){clearInterval(timer);timer=null;clearPanic()}
 
 async function next(tries=0){
   const g=gid;busy=true;target=null;stopTimer();$("msg").textContent="";$("msg").className="";$("line").textContent="Chargement…";$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
@@ -143,7 +191,7 @@ function end(){
 }
 
 function start(){
-  gid++;
+  gid++;initAudio();
   $("soloBar").classList.toggle("hidden",type!=="solo");$("duelBar").classList.toggle("hidden",type!=="duel");
   if(type==="solo"){score=0;lives=3;$("score").textContent=0;hearts()}
   else{names=[$("n1").value.trim()||"Joueur 1",$("n2").value.trim()||"Joueur 2"];pts=[0,0];round=0;$("d1n").textContent=names[0];$("d2n").textContent=names[1]}
