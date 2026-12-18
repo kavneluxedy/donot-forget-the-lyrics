@@ -16,7 +16,12 @@ audio{width:100%;margin:.5rem 0}#ytbox{width:220px;aspect-ratio:16/9;margin:.5re
 .line.sing{opacity:.55;font-style:italic}.hidden{display:none!important}.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}.opts button.on{outline:3px solid #fff}
 .names{display:flex;gap:.5rem}
+main:has(#home:not(.hidden)){padding:1rem 1.2rem}body:has(#home:not(.hidden)){padding:.5rem}
+#home{font-size:15px}#home p{margin:.3rem 0}#home h3{margin:.6rem 0 .25rem;font-size:.78rem}#home button{padding:.45rem .9rem}#home input{padding:.4rem;margin:.25rem 0}#home #start{padding:.6rem 1.6rem}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}.cfg .opts{flex-wrap:nowrap}.cfg .opts button{flex:1;padding:.45rem .3rem}
+@media(max-width:420px){.cfg{grid-template-columns:1fr}}
 .cats{display:grid;gap:.5rem;margin:.8rem 0}.cats button{display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-align:left;font-size:1.05rem}
+.cats button.song{justify-content:flex-start;padding:.5rem}.cats button.song img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#2a2540;flex:none}.cats button.song div{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .cats button small{opacity:.9;font-size:.8rem}.cats button:disabled{opacity:1;background:#2a2540;color:#888;cursor:default}
 .cats button.by0 small{color:var(--p1)}.cats button.by1 small{color:var(--p2)}.cats button.bys small{color:var(--ok)}.cats button.byx small{color:var(--ko)}
 #game.picking #line,#game.picking #form,#game.picking #ok,#game.picking #skip,#game.picking #song{display:none}
@@ -85,9 +90,15 @@ main.panic3{animation:glow .5s infinite,shake .25s infinite}
       <input type="range" id="dtime" min="15" max="60" step="5" value="15" data-i18n-aria="timeAria"></label>
     <small data-i18n="duelInfo"></small>
   </div>
+  <div class="cfg"><div>
   <h3 data-i18n="diff"></h3>
   <div class="opts" id="diff"><button data-d="n" class="on" data-i18n="normal"></button><button data-d="h" class="sec" data-i18n="hard"></button></div>
   <p><small id="diffInfo"></small></p>
+  </div><div>
+  <h3 data-i18n="catmode"></h3>
+  <div class="opts" id="catmode"><button data-f="0" class="on" data-i18n="locked"></button><button data-f="1" class="sec" data-i18n="free"></button></div>
+  <p><small id="freeInfo"></small></p>
+  </div></div>
   <p><button id="start" data-i18n="start"></button></p>
 </section>
 
@@ -156,6 +167,7 @@ const I18N={
   dbg1:"Debug synchro · lecture",dbg2:"décalage",dbg3:"(+ = paroles plus tard)",mute:"Bruitages et vibrations (pas la musique)",quit:"Quitter la partie",
   keepOnT:"Activé : après ta réponse, la chanson continue jusqu'à la fin (« Suite → » pour passer). Clique pour désactiver.",
   keepOffT:"Désactivé : après ta réponse, on passe à la manche suivante. Clique pour écouter la chanson jusqu'à la fin.",
+  catmode:"Catégories",locked:"Bloquées",free:"Libres",lockedInfo:"Une catégorie jouée est bloquée jusqu'à ce que les 4 soient passées.",freeInfo:"Aucune catégorie bloquée : tu peux rejouer la même à chaque manche.",pickSong:"Choisis ta musique",pickSongP:n=>`${n}, choisis ta musique`,
   pick:"Choisis une catégorie",pickP:n=>`${n}, choisis une catégorie`,takenBy:n=>`prise par ${n}`,playedOk:"✅ jouée",playedKo:"❌ jouée",
   replay:"Réécouter les paroles d'avant",loading:"Chargement…",net:"Réseau indisponible. Réessaie.",listen:"🎧 Écoute…",
   round:(r,t)=>`Manche ${r}/${t}`,turn:n=>`À ${n} de jouer !`,
@@ -172,6 +184,7 @@ const I18N={
   dbg1:"Sync debug · playback",dbg2:"offset",dbg3:"(+ = lyrics later)",mute:"Sound effects & vibration (not the music)",quit:"Quit game",
   keepOnT:"On: after your answer, the song keeps playing to the end (\"Next →\" to skip). Click to turn off.",
   keepOffT:"Off: after your answer, the next round starts. Click to listen to the song until the end.",
+  catmode:"Categories",locked:"Locked",free:"Free",lockedInfo:"A played category is locked until all 4 have been used.",freeInfo:"No category is locked: you can replay the same one every round.",pickSong:"Pick your song",pickSongP:n=>`${n}, pick your song`,
   pick:"Pick a category",pickP:n=>`${n}, pick a category`,takenBy:n=>`taken by ${n}`,playedOk:"✅ played",playedKo:"❌ played",
   replay:"Replay the lyrics before the gap",loading:"Loading…",net:"Network unavailable. Try again.",listen:"🎧 Listening…",
   round:(r,t)=>`Round ${r}/${t}`,turn:n=>`${n}'s turn!`,
@@ -179,6 +192,8 @@ const I18N={
   over:"Game over",best:b=>`Best score: ${b}`,tie:"🤝 It's a tie!",wins:n=>`🏆 ${n} wins!`}};
 const tr=(k,...a)=>{const v=I18N[lang][k];return typeof v==="function"?v(...a):v};
 let hard=false;try{hard=localStorage.dtl_hard==="1"}catch(e){}   // mode ++ : 2-3 mots, hors refrain, points doublés
+let free=false;try{free=localStorage.dtl_free==="1"}catch(e){}   // catégories libres : jamais bloquées
+function renderFree(){document.querySelectorAll("#catmode button").forEach(b=>b.className=(b.dataset.f==="1")===free?"on":"sec");$("freeInfo").textContent=tr(free?"freeInfo":"lockedInfo")}
 function renderDiff(){document.querySelectorAll("#diff button").forEach(b=>b.className=(b.dataset.d==="h")===hard?"on":"sec");$("diffInfo").textContent=tr(hard?"hardInfo":"normalInfo");$("ans").placeholder=tr(hard?"phHard":"ph")}
 function applyLang(){
   document.documentElement.lang=lang;document.title=tr("title");
@@ -186,7 +201,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.placeholder=tr(e.dataset.i18nPh));
   document.querySelectorAll("[data-i18n-title]").forEach(e=>e.title=tr(e.dataset.i18nTitle));
   document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",tr(e.dataset.i18nAria)));
-  $("catList").textContent=CATS.map(cname).join(" · ");renderDiff();setKeep(keepOn);
+  $("catList").textContent=CATS.map(cname).join(" · ");renderDiff();renderFree();setKeep(keepOn);
 }
 function setLang(l){lang=l;CATS=CATS_BY_LANG[l];try{localStorage.dtl_lang=l}catch(e){}applyLang();show("home")}
 // Refrain = ligne (normalisée) qui revient au moins 2 fois dans la chanson
@@ -196,6 +211,7 @@ function setTime(v){DUEL_TIME=Math.min(TIME_MAX,Math.max(TIME_MIN,Math.round(+v/
 try{setTime(localStorage.dtl_time||15)}catch(e){setTime(15)}
 $("dtime").addEventListener("input",e=>setTime(e.target.value));
 choose("diff","d",v=>{hard=v==="h";try{localStorage.dtl_hard=hard?"1":"0"}catch(e){}renderDiff()});
+choose("catmode","f",v=>{free=v==="1";try{localStorage.dtl_free=free?"1":"0"}catch(e){}renderFree()});
 choose("types","t",v=>{type=v;$("soloInfo").classList.toggle("hidden",v!=="solo");$("duelInfo").classList.toggle("hidden",v!=="duel")});
 
 function deezer(q){return new Promise((res,rej)=>{const cb="dz"+Math.random().toString(36).slice(2),sc=document.createElement("script"),t=setTimeout(()=>{sc.remove();rej()},6000);
@@ -345,7 +361,7 @@ function ready(g){if(g!==gid)return;$("ok").disabled=false;$("skip").disabled=fa
 // --- Tableau des 4 catégories : une catégorie prise n'est plus disponible ---
 function board(){
   const g=gid;busy=true;target=null;cur=null;stopTimer();stopMusic();
-  if(CATS.every(c=>c.id in taken))taken={};                 // les 4 sont passées : le tableau se remet à neuf
+  if(free||CATS.every(c=>c.id in taken))taken={};                 // les 4 sont passées : le tableau se remet à neuf
   if(type==="duel")duelHud();
   $("game").classList.add("picking");$("board").classList.remove("hidden");$("ytbox").classList.add("hidden");$("aud").classList.add("hidden");
   $("msg").className="";$("msg").textContent=type==="duel"?tr("pickP",names[player()]):tr("pick");
@@ -357,17 +373,33 @@ function board(){
       b.disabled=true;b.className=typeof by==="number"?"by"+by:by.ok?"bys":"byx";
       b.querySelector("small").textContent=typeof by==="number"?tr("takenBy",names[by]):tr(by.ok?"playedOk":"playedKo");
     }
-    b.addEventListener("click",()=>{if(g!==gid||c.id in taken)return;taken[c.id]=type==="duel"?player():{ok:false};cat=c;
-      $("game").classList.remove("picking");$("board").classList.add("hidden");next()});
+    b.addEventListener("click",()=>{if(g!==gid||c.id in taken)return;taken[c.id]=type==="duel"?player():{ok:false};cat=c;choices()});
     $("cats").append(b);
   }
 }
 
-async function next(tries=0){
+// Deux titres au choix dans la catégorie (de préférence pas encore joués)
+function choices(){
+  const g=gid;busy=true;
+  let pool=cat.songs.filter(x=>!played.has(x[2]));if(pool.length<2)pool=cat.songs.slice();
+  const two=[];while(two.length<2&&pool.length){const s=pick(pool);pool=pool.filter(x=>x!==s);two.push(s)}
+  $("msg").className="";$("msg").textContent=type==="duel"?tr("pickSongP",names[player()]):tr("pickSong");
+  $("cats").innerHTML="";
+  for(const s of two){
+    const b=document.createElement("button");b.className="song";
+    b.innerHTML=`<img alt="" loading="lazy"${s[2]?` src="https://img.youtube.com/vi/${esc(s[2])}/mqdefault.jpg"`:""}><div><span>${esc(s[0])}</span><small>${esc(s[1])}</small></div>`;
+    // Pochette Deezer si trouvée (plus jolie que la miniature YouTube)
+    findPreview(s[0],s[1]).then(d=>{const u=d?.album?.cover_medium;if(u&&g===gid)b.querySelector("img").src=u}).catch(()=>{});
+    b.addEventListener("click",()=>{if(g!==gid)return;$("game").classList.remove("picking");$("board").classList.add("hidden");next(0,s)});
+    $("cats").append(b);
+  }
+}
+
+async function next(tries=0,forced){
   const g=gid;busy=true;target=null;cur=null;stopTimer();stopMusic();$("msg").textContent="";$("msg").className="";$("line").className="line";$("line").textContent=tr("loading");$("ans").value="";$("ok").disabled=true;$("skip").disabled=true;
   if(type==="duel")duelHud();
   // Un titre de la catégorie choisie, pas encore joué dans la partie si possible
-  const fresh=cat.songs.filter(x=>!played.has(x[2])),[t,a,vid,dur]=pick(fresh.length?fresh:cat.songs);played.add(vid);
+  const fresh=cat.songs.filter(x=>!played.has(x[2])),[t,a,vid,dur]=forced||pick(fresh.length?fresh:cat.songs);played.add(vid);
   try{
     const r=await (await fetch(`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`)).json();
     if(g!==gid)return;
