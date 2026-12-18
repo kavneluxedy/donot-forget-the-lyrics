@@ -1,0 +1,85 @@
+SONS ÉCARTÉS LORS DE L'AJOUT DES 100 TITRES (branche feat/100-songs)
+===================================================================
+
+À corriger plus tard. Deux familles de causes :
+ A) "aucune vidéo/synchro compatible" : le script n'a trouvé aucune vidéo YouTube dont la durée
+    tombe à 3 s près d'une version synchronisée de LRCLIB. Dans beaucoup de cas la recherche
+    YouTube n'a rien renvoyé (limitation de débit) : un nouvel essai, plus lent, peut suffire.
+    Sinon, choisir à la main une vidéo dont la durée colle à une version LRCLIB.
+ B) "pas de synchro" / "lrclib vide/erreur" / "pas de paroles" : LRCLIB n'a rien d'exploitable
+    (ou erreur réseau ponctuelle pour "lrclib vide/erreur", à retenter).
+
+Format : Titre — Artiste  [cause]
+
+## Variété FR
+- Alexandrie Alexandra — Claude François  [A: vidéo/durée]
+- Je vais t'aimer — Michel Sardou  [A: vidéo/durée]
+- Aïcha — Khaled  [A: vidéo/durée]
+- Gigi l'amoroso — Dalida  [A: vidéo/durée]
+- Aline — Christophe  [A: vidéo/durée]
+- Salut les amoureux — Joe Dassin  [A: vidéo/durée]
+- Évidemment — France Gall  [A: vidéo/durée]
+- Ella, elle l'a — France Gall  [A: vidéo/durée]
+- Il suffira d'un signe — Jean-Jacques Goldman  [A: vidéo/durée]
+- Là-bas — Jean-Jacques Goldman  [A: vidéo/durée]
+- La Corrida — Francis Cabrel  [A: vidéo/durée]
+- Face à la mer — Calogero  [A: vidéo/durée]
+- Voyage voyage — Desireless  [A: vidéo/durée]
+- La Maladie d'amour — Michel Sardou  [A: vidéo/durée]
+- Je t'aime moi non plus — Serge Gainsbourg  [A: vidéo/durée]
+- Libertine — Mylène Farmer  [A: vidéo/durée]
+- Le Sud — Nino Ferrer  [A: vidéo/durée]
+- Banana split — Lio  [pas de synchro]
+- Femmes... je vous aime — Julien Clerc  [A: vidéo/durée]
+- Quelqu'un m'a dit — Carla Bruni  [A: vidéo/durée]
+- Sensualité — Axelle Red  [A: vidéo/durée]
+- Je suis malade — Serge Lama  [A: vidéo/durée]
+- La Vie en rose — Louane  [lrclib vide/erreur]
+- Avenir — Louane  [A: vidéo/durée]
+- Ça m'énerve — Helmut Fritz  [A: vidéo/durée]
+- Sapés comme jamais — Maître Gims  [A: vidéo/durée]
+- Tout le monde — Johnny Hallyday  [lrclib vide/erreur]
+
+## Pop internationale
+- Girls Just Want to Have Fun — Cyndi Lauper  [A: vidéo/durée]
+- Take On Me — a-ha  [A: vidéo/durée]
+- Stayin' Alive — Bee Gees  [A: vidéo/durée]
+- Africa — Toto  [A: vidéo/durée]
+- ...Baby One More Time — Britney Spears  [A: vidéo/durée]
+- Umbrella — Rihanna  [A: vidéo/durée]
+- Havana — Camila Cabello  [A: vidéo/durée]
+- Dance Monkey — Tones and I  [A: vidéo/durée]
+- Bad Romance — Lady Gaga  [A: vidéo/durée]
+- Wannabe — Spice Girls  [A: vidéo/durée]
+- Sweet Dreams — Eurythmics  [A: vidéo/durée]
+
+## Rock
+- Highway to Hell — AC/DC  [A: vidéo/durée]
+- Stairway to Heaven — Led Zeppelin  [A: vidéo/durée]
+- Don't Look Back in Anger — Oasis  [A: vidéo/durée]
+- Boulevard of Broken Dreams — Green Day  [A: vidéo/durée]
+- Californication — Red Hot Chili Peppers  [A: vidéo/durée]
+- Wind of Change — Scorpions  [A: vidéo/durée]
+- We Will Rock You — Queen  [A: vidéo/durée]
+- Come as You Are — Nirvana  [A: vidéo/durée]
+- Paint It Black — The Rolling Stones  [A: vidéo/durée]
+- Don't Stop Believin' — Journey  [A: vidéo/durée]
+
+## Rap & urbain FR
+- Wati by Night — Sexion d'Assaut  [A: vidéo/durée]
+- Copines — Aya Nakamura  [A: vidéo/durée]
+- Le Coach — Soprano  [A: vidéo/durée]
+- Le Monde ou rien — PNL  [A: vidéo/durée]
+- Caroline — MC Solaar  [A: vidéo/durée]
+- Nouveau Western — MC Solaar  [A: vidéo/durée]
+- Demain c'est loin — IAM  [A: vidéo/durée]
+- Je danse le mia — IAM  [A: vidéo/durée]
+- Si seul — Orelsan  [A: vidéo/durée]
+- La Terre est ronde — Orelsan  [A: vidéo/durée]
+- Ma direction — Sexion d'Assaut  [A: vidéo/durée]
+- Désolé — Sexion d'Assaut  [A: vidéo/durée]
+- Bande organisée — Jul  [A: vidéo/durée]
+
+## À surveiller (retenus mais vidéos non officielles, risque de lecture bloquée)
+- Mon Everest — Soprano [5poBPMBHgD0]
+- Tchikita — Jul [qmtWgkxMlRw]
