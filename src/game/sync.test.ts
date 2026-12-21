@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FLAG_THRESHOLD, clampOffset, isBanned, playableCategories, resolveOffset } from "./sync";
+import { FLAG_THRESHOLD, clampOffset, isBanned, playableCategories, resolveOffset, syncFits } from "./sync";
 import type { Category } from "../types";
 
 const cat = (ids: string[]): Category => ({
@@ -33,5 +33,14 @@ describe("sync", () => {
   it("garde l'original si une catégorie se vide", () => {
     const cats = [cat(["a", "b"])];
     expect(playableCategories(cats, (y) => y === "a")).toBe(cats);
+  });
+  it("rejette un LRC plus long que la vidéo", () => {
+    expect(syncFits([{ t: 20, text: "a" }, { t: 194, text: "b" }], 182)).toBe(false);
+  });
+  it("accepte un LRC qui tient dans la vidéo", () => {
+    expect(syncFits([{ t: 20, text: "a" }, { t: 180, text: "b" }], 182)).toBe(true);
+  });
+  it("rejette un LRC vide", () => {
+    expect(syncFits([], 182)).toBe(false);
   });
 });

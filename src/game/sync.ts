@@ -26,3 +26,13 @@ export function playableCategories(cats: Category[], banned: (yt: string) => boo
   const out = cats.map((c) => ({ ...c, songs: c.songs.filter((s) => !banned(s.yt)) }));
   return out.some((c) => c.songs.length < 2) ? cats : out;
 }
+
+/**
+ * Un LRC est cohérent avec la vidéo s'il tient dedans : une dernière ligne datée après la fin de la vidéo
+ * trahit des paroles calées sur une autre version (album, longue, etc.), donc décalées de plusieurs secondes.
+ */
+export function syncFits(lines: { t: number; text: string }[], dur: number): boolean {
+  const timed = lines.filter((l) => l.t >= 0);
+  if (!timed.length) return false;
+  return timed[0].t < dur && timed[timed.length - 1].t <= dur + 1;
+}

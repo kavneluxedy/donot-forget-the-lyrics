@@ -1,5 +1,6 @@
 import { buildWindow, candidates } from "../game/gap";
 import type { GapWindow, Line, Song } from "../types";
+import { syncFits } from "../game/sync";
 import { parseLRC } from "../game/text";
 import { findPreview } from "./deezer";
 import { loadYT } from "./youtube";
@@ -31,7 +32,7 @@ export async function prepareRound(song: Song, n: number): Promise<Prepared> {
   if (!plain) throw new Error("pas de paroles");
 
   const sy = r
-    .filter((x) => x.syncedLyrics && Math.abs(x.duration - song.dur) <= 3)
+    .filter((x) => x.syncedLyrics && Math.abs(x.duration - song.dur) <= 3 && syncFits(parseLRC(x.syncedLyrics), song.dur))
     .sort((x, y) => Math.abs(x.duration - song.dur) - Math.abs(y.duration - song.dur))[0];
   if (sy && song.yt) {
     const lines = parseLRC(sy.syncedLyrics!);
