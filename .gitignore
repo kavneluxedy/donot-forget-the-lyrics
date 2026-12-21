@@ -1,2 +1,6 @@
-
+node_modules
+dist
+.env
 api/.env
+curation-report.txt
+.env.local
