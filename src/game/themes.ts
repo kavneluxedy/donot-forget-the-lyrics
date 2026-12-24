@@ -9,8 +9,9 @@ const shuffle = <T,>(a: T[]): T[] => {
   return r;
 };
 
+/** En français, uniquement des chansons françaises : ne pas y ajouter de catégorie internationale. */
 export const CATS_BY_LANG: Record<Lang, string[]> = {
-  fr: ["var", "pop", "rock", "rap", "noel", "xmas"],
+  fr: ["var", "rap", "noel"],
   en: ["pop", "rock", "hip", "e80", "xmas"],
 };
 

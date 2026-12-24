@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FLAG_THRESHOLD, clampOffset, isBanned, playableCategories, resolveOffset, shiftLines, syncFits } from "./sync";
 import type { Category } from "../types";
 import { CATEGORIES } from "../data/songs";
-import { HOLIDAY_CATS, drawThemes } from "./themes";
+import { HOLIDAY_CATS, drawThemes, randomSongs } from "./themes";
 
 const cat = (ids: string[]): Category => ({
   id: "x",
@@ -61,6 +61,16 @@ describe("sync", () => {
       for (let k = 0; k < 30; k++) {
         const ids = drawThemes(CATEGORIES, lang, new Date(2026, 11, 24)).map((t) => t.id);
         expect(ids.some((id) => HOLIDAY_CATS.includes(id.slice(2)))).toBe(true);
+      }
+  });
+  it("ne propose que des chansons françaises en français", () => {
+    const french = new Set(CATEGORIES.filter((c) => ["var", "rap", "noel"].includes(c.id)).flatMap((c) => c.songs.map((s) => s.yt)));
+    for (const month of [5, 11])
+      for (let k = 0; k < 100; k++) {
+        const themes = drawThemes(CATEGORIES, "fr", new Date(2026, month, 10));
+        expect(themes).toHaveLength(5);
+        const songs = [...themes.flatMap((t) => t.songs), ...randomSongs(CATEGORIES, "fr", new Set())];
+        expect(songs.filter((s) => !french.has(s.yt))).toEqual([]);
       }
   });
 });
