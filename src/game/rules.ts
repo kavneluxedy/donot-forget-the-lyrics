@@ -4,10 +4,10 @@ export const THEME_VALUES = [10, 20, 30, 40, 50] as const;
 /** Intervalle de mots à trouver selon la valeur du thème. */
 export const WORDS_BY_VALUE: Record<number, [number, number]> = {
   10: [2, 2],
-  20: [3, 3],
-  30: [4, 5],
-  40: [6, 7],
-  50: [8, 9],
+  20: [2, 3],
+  30: [3, 3],
+  40: [4, 4],
+  50: [5, 5],
 };
 
 /** Paliers de la finale : gain et intervalle de mots. */

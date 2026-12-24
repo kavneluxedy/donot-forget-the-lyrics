@@ -54,8 +54,10 @@ describe("rules", () => {
   it("mots par valeur", () => {
     for (let i = 0; i < 30; i++) {
       expect(wordsForValue(10)).toBe(2);
-      expect(wordsForValue(50)).toBeGreaterThanOrEqual(8);
-      expect(wordsForValue(50)).toBeLessThanOrEqual(9);
+      expect([2, 3]).toContain(wordsForValue(20));
+      expect(wordsForValue(30)).toBe(3);
+      expect(wordsForValue(40)).toBe(4);
+      expect(wordsForValue(50)).toBe(5);
     }
   });
   it("mots par palier", () => {
