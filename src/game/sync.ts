@@ -19,6 +19,10 @@ export function resolveOffset(personal?: number, community?: Pick<SyncEntry, "me
   return 0;
 }
 
+/** Cale les horodatages d'une version vérifiée sur la vidéo. */
+export const shiftLines = <T extends { t: number }>(lines: T[], off: number): T[] =>
+  off ? lines.map((l) => ({ ...l, t: Math.max(0, Math.round((l.t + off) * 100) / 100) })) : lines;
+
 export const isBanned = (e?: Pick<SyncEntry, "open_flags">): boolean => !!e && e.open_flags >= FLAG_THRESHOLD;
 
 /** Catégories sans les titres retirés. Si tout est retiré, on garde l'original (le jeu doit rester jouable). */

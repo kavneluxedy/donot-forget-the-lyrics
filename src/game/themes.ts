@@ -10,12 +10,15 @@ const shuffle = <T,>(a: T[]): T[] => {
 };
 
 export const CATS_BY_LANG: Record<Lang, string[]> = {
-  fr: ["var", "pop", "rock", "rap"],
-  en: ["pop", "rock", "hip", "e80"],
+  fr: ["var", "pop", "rock", "rap", "noel", "xmas"],
+  en: ["pop", "rock", "hip", "e80", "xmas"],
 };
 
+/** Catégories de saison : en décembre, l'une d'elles est toujours sur le plateau. */
+export const HOLIDAY_CATS = ["noel", "xmas"];
+
 /** Tire 5 thèmes : des catégories entières et des artistes (au moins 2 titres chacun). */
-export function drawThemes(all: Category[], lang: Lang): Theme[] {
+export function drawThemes(all: Category[], lang: Lang, now = new Date()): Theme[] {
   const cats = CATS_BY_LANG[lang].map((id) => all.find((c) => c.id === id)!);
   const pool = cats.flatMap((c) => c.songs);
   const catThemes: Theme[] = cats.map((c) => ({ id: "c:" + c.id, label: c.name[lang], songs: c.songs }));
@@ -25,7 +28,12 @@ export function drawThemes(all: Category[], lang: Lang): Theme[] {
     .filter(([, s]) => s.length >= 2)
     .map(([a, s]) => ({ id: "a:" + a, label: a, songs: s }));
   // 2 catégories + 3 artistes : variété sans que les thèmes se recouvrent trop
-  return [...shuffle(catThemes).slice(0, 2), ...shuffle(artistThemes).slice(0, 3)];
+  const drawn = shuffle(catThemes);
+  if (now.getMonth() === 11) {
+    const xmas = drawn.find((t) => HOLIDAY_CATS.includes(t.id.slice(2)));
+    if (xmas) drawn.unshift(...drawn.splice(drawn.indexOf(xmas), 1));
+  }
+  return [...drawn.slice(0, 2), ...shuffle(artistThemes).slice(0, 3)];
 }
 
 export function twoSongs(songs: Song[], used: Set<string>): Song[] {

@@ -83,3 +83,29 @@ Format : Titre — Artiste  [cause]
 ## À surveiller (retenus mais vidéos non officielles, risque de lecture bloquée)
 - Mon Everest — Soprano [5poBPMBHgD0]
 - Tchikita — Jul [qmtWgkxMlRw]
+
+TITRES DE NOËL ÉCARTÉS (synchro mesurée sur l'audio de la vidéo)
+================================================================
+Critère de maintien : au moins 90 % des lignes à moins de 0,6 s du décalage du titre,
+et au moins 8 lignes où le trou peut commencer (voix à -0,15 / +0,4 s de l'heure prévue).
+
+## Mesurés mais pas assez précis
+- Petit Papa Noël — Tino Rossi  [89 % ; à retenter avec d'autres paroles ou une autre vidéo]
+- Last Christmas — Wham!  [76 %, vidéo mesurée non standard]
+- Jingle Bell Rock — Bobby Helms  [90 %, mais 4 lignes vérifiées seulement]
+- Santa Tell Me — Ariana Grande  [85 %]
+- Rockin' Around the Christmas Tree — Brenda Lee  [80 %]
+- Jingle Bells — Frank Sinatra  [75 %]
+- Underneath the Tree — Kelly Clarkson  [68 %]
+- Feliz Navidad — José Feliciano  [69 à 88 %]
+- Driving Home for Christmas, Mon beau sapin, Petit Garçon  [paroles et audio trop discordants]
+
+## Non mesurés (audio non récupéré : YouTube a refusé le téléchargement)
+- All I Want for Christmas Is You — Mariah Carey
+- It's Beginning to Look a Lot Like Christmas — Michael Bublé
+- Mistletoe — Justin Bieber
+- Wonderful Christmastime — Paul McCartney
+- White Christmas — Bing Crosby
+
+## Pas de paroles synchronisées sur LRCLIB
+- C'est Noël — Jul ; J'ai vu maman embrasser le Père Noël — Dalida ; Entre le bœuf et l'âne gris — Henri Dès

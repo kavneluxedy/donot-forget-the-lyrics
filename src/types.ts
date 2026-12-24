@@ -5,6 +5,10 @@ export interface Song {
   artist: string;
   yt: string; // identifiant de la vidéo YouTube
   dur: number; // durée de la vidéo en secondes
+  // Synchro mesurée sur l'audio de la vidéo : version LRCLIB figée et décalage à lui appliquer.
+  lrc?: number; // identifiant LRCLIB de la version vérifiée
+  off?: number; // secondes à ajouter aux horodatages de cette version
+  ok?: number[]; // index des lignes vérifiées : seuls débuts de trou autorisés
 }
 
 export interface Category {

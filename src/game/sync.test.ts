@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { FLAG_THRESHOLD, clampOffset, isBanned, playableCategories, resolveOffset, syncFits } from "./sync";
+import { FLAG_THRESHOLD, clampOffset, isBanned, playableCategories, resolveOffset, shiftLines, syncFits } from "./sync";
 import type { Category } from "../types";
+import { CATEGORIES } from "../data/songs";
+import { HOLIDAY_CATS, drawThemes } from "./themes";
 
 const cat = (ids: string[]): Category => ({
   id: "x",
@@ -42,5 +44,23 @@ describe("sync", () => {
   });
   it("rejette un LRC vide", () => {
     expect(syncFits([], 182)).toBe(false);
+  });
+  it("cale les horodatages d'une version vérifiée", () => {
+    expect(shiftLines([{ t: 1, text: "a" }, { t: 20, text: "b" }], -1.5).map((l) => l.t)).toEqual([0, 18.5]);
+  });
+  it("chaque titre à version figée a son décalage et ses lignes vérifiées", () => {
+    const pinned = CATEGORIES.flatMap((c) => c.songs).filter((s) => s.lrc);
+    expect(pinned.length).toBeGreaterThan(0);
+    pinned.forEach((s) => {
+      expect(typeof s.off).toBe("number");
+      expect(s.ok!.length).toBeGreaterThanOrEqual(8);
+    });
+  });
+  it("propose toujours un thème de Noël en décembre", () => {
+    for (const lang of ["fr", "en"] as const)
+      for (let k = 0; k < 30; k++) {
+        const ids = drawThemes(CATEGORIES, lang, new Date(2026, 11, 24)).map((t) => t.id);
+        expect(ids.some((id) => HOLIDAY_CATS.includes(id.slice(2)))).toBe(true);
+      }
   });
 });
